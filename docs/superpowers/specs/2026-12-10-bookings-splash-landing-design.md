@@ -6,7 +6,7 @@ Date: 2026-12-10 · Status: draft, awaiting owner approval. Builds on
 ## Intent
 
 At the gate, for example at a character theme park, the owner opens that day's entry and shows a
-separate QR code for each family member: Papa, Mama, Daughter 1 and Daughter 2. Gate staff sometimes
+separate QR code for each person in the group, labelled Adult or Child. Gate staff sometimes
 want to see the original ticket page, so each person's code can also carry the real ticket link. The
 app has to work for any kind of booking, not just attractions. The public URL should also explain
 itself on a desktop, and launching the app should feel finished.
@@ -28,7 +28,7 @@ itself on a desktop, and launching the app should feel finished.
 3. **Ticket picker.** It is already shipped (chips at the bottom jump to a ticket). Keep it and use
    the labels.
 4. **Quick labels.**
-   - The form offers one-tap label chips: Adult and Child by default (owner change; was Papa, Mama, Daughter 1, Daughter 2).
+   - The form offers one-tap label chips: Adult and Child by default. Users can edit the list and add their own in Settings.
    - Settings edits the list.
    - The list is stored on the phone only, in localStorage.
 5. **Booking number.**

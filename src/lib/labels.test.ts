@@ -28,8 +28,8 @@ describe('loadLabels', () => {
 describe('saveLabels', () => {
   it('cleans, returns and persists', () => {
     const s = fake();
-    const out = saveLabels([' Papa ', 'papa', '', 'X'.repeat(30)], s);
-    expect(out).toEqual(['Papa', 'X'.repeat(24)]);
+    const out = saveLabels([' Adult ', 'adult', '', 'X'.repeat(30)], s);
+    expect(out).toEqual(['Adult', 'X'.repeat(24)]);
     expect(loadLabels(s)).toEqual(out);
   });
   it('caps the list at 12', () => {

@@ -76,7 +76,7 @@
     <section class="family" aria-labelledby="family-title">
       <div class="wrap family-grid">
         <div class="family-phone">
-          {@render phone(qrShot, 'A voucher QR full screen on white, labelled Papa, with an Open voucher link button and Papa and Mama voucher buttons', '#ffffff')}
+          {@render phone(qrShot, 'A voucher QR full screen on white, labelled Adult, with an Open voucher link button and Adult and Child voucher buttons', '#ffffff')}
         </div>
         <div class="family-copy">
           <h2 id="family-title">One booking, the whole family.</h2>

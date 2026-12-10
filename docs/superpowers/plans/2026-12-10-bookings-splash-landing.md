@@ -82,7 +82,7 @@
 
 **Interfaces:**
 - Produces:
-  - `DEFAULT_LABELS = ['Papa', 'Mama', 'Daughter 1', 'Daughter 2']`
+  - `DEFAULT_LABELS = ['Adult', 'Child']`
   - `loadLabels(storage?: Pick<Storage,'getItem'>): string[]`
   - `saveLabels(list: string[], storage?: Pick<Storage,'setItem'>): string[]`, which returns the cleaned list it saved.
   - The storage key is `travocket-labels`, and the default storage is `localStorage`.
@@ -92,7 +92,7 @@
 
 - [ ] **Step 1: Write failing tests**
   - `loadLabels` returns `DEFAULT_LABELS` when the key is missing, when its value is `'not json'`, and when its value is `'{"a":1}'`.
-  - `saveLabels([' Papa ','papa','', 'X'.repeat(30)])` returns `['Papa', 'X'.repeat(24)]`. A following `loadLabels` returns the same list.
+  - `saveLabels([' Adult ','adult','', 'X'.repeat(30)])` returns `['Adult', 'X'.repeat(24)]`. A following `loadLabels` returns the same list.
   - `nextBookingId`:
     - A booking at 10:00 and one at 14:30, with now 12:00, gives the 14:30 one.
     - With now 15:00, it gives `undefined`.
@@ -153,7 +153,7 @@
   - Add a "Reset" button that restores `DEFAULT_LABELS`.
 - [ ] **Step 5: Verify.**
   - Run `npm run check && npm test`. Expected: green.
-  - In a headless or browser check, add a booking with 2 vouchers, label one with the Papa chip, give one a link, set a booking number, save, edit again, and confirm everything persisted.
+  - In a headless or browser check, add a booking with 2 vouchers, label one with the Adult chip, give one a link, set a booking number, save, edit again, and confirm everything persisted.
 - [ ] **Step 6: Commit** with `feat: per-voucher links, quick labels and booking number in the form`.
 
 ### Task 5: Viewer link button, booking number, "Next" marker

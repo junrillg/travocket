@@ -19,7 +19,7 @@
   &nbsp;
   <img src="assets/screenshot-list-dark.png" width="240" alt="The same bookings list in the dark theme, with a light sky-blue accent">
   &nbsp;
-  <img src="assets/screenshot-qr.png" width="240" alt="Full-screen voucher QR code on white, with the booking title and Booking no. KL-48213 in the header, the voucher labelled Papa, an Open voucher link button, Papa and Mama voucher chips and a 1 / 2 counter">
+  <img src="assets/screenshot-qr.png" width="240" alt="Full-screen voucher QR code on white, with the booking title and Booking no. KL-48213 in the header, the voucher labelled Adult, an Open voucher link button, Adult and Child voucher chips and a 1 / 2 counter">
 </p>
 <p align="center"><sub>The list in light and dark, and the QR viewer, running the production build with made-up bookings.</sub></p>
 
