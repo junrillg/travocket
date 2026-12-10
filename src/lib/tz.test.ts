@@ -19,7 +19,7 @@ describe('instantOf', () => {
 describe('formatBookingTime', () => {
   it('shows a Tokyo 14:00 booking from Manila with both times, 13:00 second', () => {
     expect(formatBookingTime(b('2026-12-18', '14:00', 'Asia/Tokyo'), 'Asia/Manila', 'en-US'))
-      .toBe('14:00 (2PM) GMT+9 · 13:00 (1PM) GMT+8');
+      .toBe('14:00 (2PM) JST · 13:00 (1PM) PHT');
   });
   it('shows one time in the same zone or the same offset', () => {
     expect(formatBookingTime(b('2026-12-18', '14:00', 'Asia/Tokyo'), 'Asia/Tokyo', 'en-US')).toBe('14:00 (2PM)');
@@ -31,13 +31,13 @@ describe('formatBookingTime', () => {
   it('prefixes the weekday when the phone-zone time is on another day', () => {
     // Fri 2026-12-18 00:30 in Tokyo is Thu 23:30 in Manila.
     expect(formatBookingTime(b('2026-12-18', '00:30', 'Asia/Tokyo'), 'Asia/Manila', 'en-US'))
-      .toBe('00:30 (12:30AM) GMT+9 · Thu 23:30 (11:30PM) GMT+8');
+      .toBe('00:30 (12:30AM) JST · Thu 23:30 (11:30PM) PHT');
   });
   it('is right in summer and winter for Europe/London', () => {
     expect(formatBookingTime(b('2026-07-01', '09:00', 'Europe/London'), 'Asia/Tokyo', 'en-GB'))
-      .toBe('09:00 (9AM) BST · 17:00 (5PM) GMT+9');
+      .toBe('09:00 (9AM) BST · 17:00 (5PM) JST');
     expect(formatBookingTime(b('2026-01-15', '09:00', 'Europe/London'), 'Asia/Tokyo', 'en-GB'))
-      .toBe('09:00 (9AM) GMT · 18:00 (6PM) GMT+9');
+      .toBe('09:00 (9AM) GMT · 18:00 (6PM) JST');
   });
 });
 

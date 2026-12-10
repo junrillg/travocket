@@ -41,8 +41,17 @@ export function instantOf(date: string, time: string, tz?: string): number {
 }
 
 /** e.g. "JST", or "GMT+9" where the locale has no abbreviation. */
+// Fixed-offset travel zones whose common abbreviation English locales don't give (they say "GMT+9").
+// ponytail: only zones without daylight saving; DST zones keep the locale's own name (BST, PDT...).
+const ABBR: Record<string, string> = {
+  'Asia/Tokyo': 'JST', 'Asia/Seoul': 'KST', 'Asia/Manila': 'PHT', 'Asia/Singapore': 'SGT',
+  'Asia/Hong_Kong': 'HKT', 'Asia/Shanghai': 'CST', 'Asia/Taipei': 'CST', 'Asia/Bangkok': 'ICT',
+  'Asia/Ho_Chi_Minh': 'ICT', 'Asia/Jakarta': 'WIB', 'Asia/Kuala_Lumpur': 'MYT', 'Asia/Kolkata': 'IST',
+  'Asia/Dubai': 'GST', 'Pacific/Honolulu': 'HST',
+};
+
 export const zoneName = (tz: string, ms: number, locale?: string): string =>
-  new Intl.DateTimeFormat(locale, { timeZone: tz, timeZoneName: 'short' })
+  ABBR[tz] ?? new Intl.DateTimeFormat(locale, { timeZone: tz, timeZoneName: 'short' })
     .formatToParts(ms).find((p) => p.type === 'timeZoneName')?.value ?? tz;
 
 /** Form label: "Tokyo (GMT+9)". */
