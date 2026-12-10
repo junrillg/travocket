@@ -3,7 +3,7 @@
   <rect width="512" height="512" rx="112" fill="#8FD3F4"/>
   <g id="art" transform="translate(-24 0)" stroke="#0B2540" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
     <!-- ticket peeking out of the pack -->
-    <g transform="rotate(14 386 196)">
+    <g class="ticket" transform="rotate(14 386 196)">
       <rect x="356" y="140" width="62" height="96" rx="10" fill="#FFC857"/>
       <path d="M366 176h42" stroke-dasharray="1 14" stroke-width="9"/>
     </g>

@@ -113,7 +113,7 @@
       </nav>
     {/if}
 
-    {#if slides.length > 1 || link}
+    {#if slides.length > 1 || (link && !slides[0]?.link)}
       <footer>
         {#if slides.length > 1}<span class="count">{index + 1} / {slides.length}</span>{/if}
         {#if link && !slides[index]?.link}

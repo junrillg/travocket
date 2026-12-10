@@ -4,6 +4,7 @@
   import QrViewer from './components/QrViewer.svelte';
   import TicketList from './components/TicketList.svelte';
   import Settings from './components/Settings.svelte';
+  import Intro from './components/Intro.svelte';
   import { listTickets } from './lib/storage';
   import type { Ticket } from './lib/types';
 
@@ -16,6 +17,8 @@
   let view = $state<View>({ name: 'list' });
   let tickets = $state<Ticket[]>([]);
   let loadError = $state(false);
+  // Once per page load (App mounts once), never under reduced motion, gone on the first navigation.
+  let intro = $state(!matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   async function refresh() {
     try {
@@ -27,6 +30,7 @@
   }
 
   function go(next: View) {
+    intro = false; // never hold a fading overlay over a QR
     view = next;
     if (next.name === 'list') refresh();
   }
@@ -63,3 +67,5 @@
 {:else}
   <Settings onClose={() => go({ name: 'list' })} onChanged={refresh} />
 {/if}
+
+{#if intro}<Intro onDone={() => (intro = false)} />{/if}

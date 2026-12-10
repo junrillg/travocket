@@ -14,6 +14,8 @@ export default defineConfig({
       // iOS home-screen PWA (suspended, rarely closed) would keep serving the old build.
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // Launch images are only read by iOS at install time; ~360 KB not worth caching for offline.
+        globIgnores: ['**/node_modules/**/*', 'splash/**'],
         skipWaiting: true,
         clientsClaim: true,
       },

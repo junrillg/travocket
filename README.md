@@ -40,6 +40,7 @@ the QR code, in a date-ordered list on the phone itself.
 | **Booking details** | Title, provider, start date, optional end date and time, optional booking link and note. |
 | **Provider icons** | Pick a booking platform (original monogram tiles in brand-like colours, no copied logos), a transport type, or your own name with one of ~45 travel icons and a colour. |
 | **Light, dark or system** | Settings > Appearance. The choice stays on the phone; QR codes always show on white. |
+| **Launch splash** | The bear on the app's light or dark ground while it opens from the Home Screen, then a short intro that never blocks a tap and is skipped when Reduce Motion is on. Launch images come from `node scripts/splash.mjs`. |
 | **Free the space** | Settings has "Clear past bookings" and "Delete all bookings". |
 
 It's built for iOS Safari and the Home Screen only. There are no accounts, no sync and no backend.
