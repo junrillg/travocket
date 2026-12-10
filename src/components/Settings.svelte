@@ -41,23 +41,23 @@
       onChanged();
       readStorage().catch(() => {});
     } catch {
-      error = 'Could not change your tickets. Try again.';
+      error = 'Could not change your bookings. Try again.';
     }
   }
 
   function clearPast() {
-    if (!confirm('Remove all past tickets from this phone?')) return;
+    if (!confirm('Remove all past bookings from this phone?')) return;
     return run(async () => {
       const n = await deletePast(todayISO());
-      return n === 0 ? 'No past tickets' : `Removed ${n} ${n === 1 ? 'ticket' : 'tickets'}`;
+      return n === 0 ? 'No past bookings' : `Removed ${n} ${n === 1 ? 'booking' : 'bookings'}`;
     });
   }
 
   function removeAll() {
-    if (!confirm('Delete ALL tickets from this phone? This cannot be undone.')) return;
+    if (!confirm('Delete ALL bookings from this phone? This cannot be undone.')) return;
     return run(async () => {
       await deleteAll();
-      return 'All tickets deleted';
+      return 'All bookings deleted';
     });
   }
 </script>
@@ -88,13 +88,13 @@
         </label>
       {/each}
     </div>
-    <p class="muted">System follows your iPhone's Light or Dark setting. Codes always show on white.</p>
+    <p class="muted">System follows your iPhone's Light or Dark setting. QR codes always show on white.</p>
   </section>
 
   <section>
-    <h2>Tickets</h2>
-    <button class="secondary" onclick={clearPast}>Clear past tickets</button>
-    <button class="danger" onclick={removeAll}>Delete all tickets</button>
+    <h2>Bookings</h2>
+    <button class="secondary" onclick={clearPast}>Clear past bookings</button>
+    <button class="danger" onclick={removeAll}>Delete all bookings</button>
   </section>
 
   <section>

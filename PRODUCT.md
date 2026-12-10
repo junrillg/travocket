@@ -12,20 +12,20 @@ web
 
 ## Users
 
-One person, the owner, showing their own trip tickets (bus, theme parks, activity
-bookings) at a gate or on a bus. Usually outdoors, often in bright sun, phone in one
+One person, the owner, showing their own trip bookings (bus, theme parks, activities)
+and their vouchers at a gate or on a bus. Usually outdoors, often in bright sun, phone in one
 hand *(inferred)*.
 
 ## Product Purpose
 
-One place on the iPhone for every trip ticket's QR. The list shows tickets by date with
-today's valid tickets highlighted; one tap shows the QR full screen on white, offline.
+One place on the iPhone for every booking's voucher QRs. The list shows bookings by date with
+today's valid bookings highlighted; one tap shows the voucher QR full screen on white, offline.
 Success: the right QR is on screen within a couple of seconds at the gate, with no signal.
 
 ## Operating Context
 
 - Installed to the iPhone home screen and used offline.
-- Tickets come from screenshots of provider apps or emails, cropped to the code on save.
+- Vouchers come from screenshots of provider apps or emails, cropped to the code on save.
 - Gate staff scan the screen, so the QR view is pure white and nothing sits on the code.
 
 ## Capabilities and Constraints
@@ -39,7 +39,7 @@ Success: the right QR is on screen within a couple of seconds at the gate, with 
   original monogram tile: short initials on a fixed brand-like colour. No real logo, logo shape or
   wordmark is copied. Transport (Bus, Train, Flight, Ferry) gets a white line icon on the app's
   action blue. Anything else is Custom: a name, an icon from ~45 travel line icons (Lucide, ISC) and a
-  tile colour from a small palette. Old free-text providers show a neutral ticket tile.
+  tile colour from a small palette. Old free-text providers show a neutral ticket-icon tile.
 - Appearance: System (default, follows the iPhone), Light or Dark, chosen in Settings and kept on
   the phone. The QR viewer stays white in every theme.
 
@@ -49,12 +49,12 @@ Name: Travocket. Brand: light blue `#8fd3f4` (logo, splash, illustrations only) 
 
 ## Evidence on Hand
 
-No real tickets in the repo, ever. Demo content uses made-up bookings.
+No real bookings or vouchers in the repo, ever. Demo content uses made-up bookings.
 
 ## Product Principles
 
 1. The QR viewer wins every trade-off: fast, white, nothing on top of the code.
-2. Findable in one glance: today's tickets stand out from everything else.
+2. Findable in one glance: today's bookings stand out from everything else.
 3. One-handed: primary actions sit within thumb reach and are large.
 4. Private by construction: no network, no tracking.
 

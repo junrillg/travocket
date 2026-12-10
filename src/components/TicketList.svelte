@@ -42,22 +42,22 @@
 
 <div class="app-shell">
   <header>
-    <h1>Tickets</h1>
+    <h1>Bookings</h1>
     <button class="plain" onclick={onSettings}>Settings</button>
   </header>
 
   {#if loadError}
     <div class="load-error" role="alert">
-      <p>Could not load your tickets.</p>
+      <p>Could not load your bookings.</p>
       <button class="retry" onclick={onRetry}>Try again</button>
     </div>
   {/if}
 
   {#if tickets.length === 0 && !loadError}
     <section class="empty">
-      <h2>No tickets yet</h2>
-      <p>Add a booking and its QR code. It stays on this phone and works offline.</p>
-      <button class="primary" onclick={onAdd}>Add ticket</button>
+      <h2>No bookings yet</h2>
+      <p>Add a booking and its voucher QR codes. It stays on this phone and works offline.</p>
+      <button class="primary" onclick={onAdd}>Add booking</button>
     </section>
   {:else if tickets.length > 0}
     {#each view.upcoming as group (group.date)}
@@ -78,7 +78,7 @@
       </details>
     {/if}
 
-    <button class="primary add" onclick={onAdd}>Add ticket</button>
+    <button class="primary add" onclick={onAdd}>Add booking</button>
   {/if}
 </div>
 

@@ -27,7 +27,7 @@ describe('validateTicket', () => {
   it('rejects end before start', () =>
     expect(validateTicket(valid({ endDate: '2026-12-19' }))).toEqual(['End date is before the start date']));
   it('accepts end equal to start', () => expect(validateTicket(valid({ endDate: '2026-12-20' }))).toEqual([]));
-  it('rejects no codes', () => expect(validateTicket(valid({ codes: [] }))).toEqual(['Add at least one code']));
+  it('rejects no codes', () => expect(validateTicket(valid({ codes: [] }))).toEqual(['Add at least one voucher']));
   it('rejects javascript: link', () =>
     expect(validateTicket(valid({ link: 'javascript:alert(1)' }))).toEqual([
       'Booking link must start with http:// or https://',
@@ -45,7 +45,7 @@ describe('validateTicket', () => {
     expect(validateTicket(valid({ ref: 'KL-123' }))).toEqual([]));
   it('returns all messages in field order', () =>
     expect(validateTicket(valid({ title: '', provider: '', startDate: '', codes: [], link: 'nope' }))).toEqual([
-      'Add a title', 'Add a provider', 'Pick a date', 'Add at least one code',
+      'Add a title', 'Add a provider', 'Pick a date', 'Add at least one voucher',
       'Booking link must start with http:// or https://',
     ]));
 });

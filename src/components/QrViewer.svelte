@@ -85,20 +85,20 @@
     <div class="strip" bind:this={strip} onscroll={onScroll}>
       {#each slides as s, i (s.id)}
         <figure class="slide">
-          <img src={s.url} alt={s.label || `QR code ${i + 1}`} />
+          <img src={s.url} alt={s.label || `Voucher ${i + 1} QR code`} />
           {#if s.label}<figcaption>{s.label}</figcaption>{/if}
         </figure>
       {/each}
     </div>
 
     {#if slides.length > 1}
-      <nav class="picker" bind:this={picker} aria-label="Codes">
+      <nav class="picker" bind:this={picker} aria-label="Vouchers">
         {#each slides as s, i (s.id)}
           <button
             class="chip"
             aria-current={i === index ? 'true' : undefined}
             onclick={() => show(i)}
-          >{s.label || `Code ${i + 1}`}</button>
+          >{s.label || `Voucher ${i + 1}`}</button>
         {/each}
       </nav>
     {/if}
@@ -111,8 +111,8 @@
     </footer>
   {:else}
     <p class="message" role={status === 'loading' ? undefined : 'alert'}>
-      {#if status === 'missing'}This ticket is no longer on this phone.
-      {:else if status === 'error'}Could not open this ticket.{/if}
+      {#if status === 'missing'}This booking is no longer on this phone.
+      {:else if status === 'error'}Could not open this booking.{/if}
     </p>
     {#if status === 'error'}
       <button class="retry" onclick={load}>Try again</button>

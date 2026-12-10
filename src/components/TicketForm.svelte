@@ -154,7 +154,7 @@
   }
 
   async function remove() {
-    if (id === undefined || !confirm(`Delete "${title.trim() || 'this ticket'}"? This cannot be undone.`)) return;
+    if (id === undefined || !confirm(`Delete "${title.trim() || 'this booking'}"? This cannot be undone.`)) return;
     try {
       await deleteTicket(id);
       onDone();
@@ -175,14 +175,14 @@
 
 <div class="app-shell" inert={pending !== null}>
   <header>
-    <h1>{editing ? 'Edit ticket' : 'Add ticket'}</h1>
+    <h1>{editing ? 'Edit booking' : 'Add booking'}</h1>
     <button class="plain" onclick={onDone}>Cancel</button>
   </header>
 
   {#if loadFailed}
-    <p class="error" role="alert">Could not open this ticket. Cancel and try again.</p>
+    <p class="error" role="alert">Could not open this booking. Cancel and try again.</p>
   {:else if notFound}
-    <p class="muted">This ticket no longer exists.</p>
+    <p class="muted">This booking no longer exists.</p>
   {:else if loaded}
     <form
       novalidate
@@ -276,25 +276,25 @@
       </label>
 
       <section class="codes">
-        <h2>Codes</h2>
+        <h2>Vouchers</h2>
         {#if rows.length > 0}
           <ul>
             {#each rows as r, i (r.id)}
               <li>
-                <img src={r.url} alt={`Code ${i + 1}`} />
+                <img src={r.url} alt={`Voucher ${i + 1}`} />
                 <div class="code-side">
-                  <input type="text" bind:value={r.label} placeholder="Label (optional)" aria-label={`Label for code ${i + 1}`} />
+                  <input type="text" bind:value={r.label} placeholder="Label (optional)" aria-label={`Label for voucher ${i + 1}`} />
                   <div class="code-actions">
-                    <button type="button" aria-label={`Move code ${i + 1} up`} disabled={i === 0} onclick={() => swap(i, i - 1)}>Up</button>
-                    <button type="button" aria-label={`Move code ${i + 1} down`} disabled={i === rows.length - 1} onclick={() => swap(i, i + 1)}>Down</button>
-                    <button type="button" class="remove" aria-label={`Remove code ${i + 1}`} onclick={() => removeRow(i)}>Remove</button>
+                    <button type="button" aria-label={`Move voucher ${i + 1} up`} disabled={i === 0} onclick={() => swap(i, i - 1)}>Up</button>
+                    <button type="button" aria-label={`Move voucher ${i + 1} down`} disabled={i === rows.length - 1} onclick={() => swap(i, i + 1)}>Down</button>
+                    <button type="button" class="remove" aria-label={`Remove voucher ${i + 1}`} onclick={() => removeRow(i)}>Remove</button>
                   </div>
                 </div>
               </li>
             {/each}
           </ul>
         {/if}
-        <button type="button" class="secondary" onclick={() => fileInput?.click()}>Add code</button>
+        <button type="button" class="secondary" onclick={() => fileInput?.click()}>Add voucher</button>
         <input bind:this={fileInput} type="file" accept="image/*" hidden onchange={picked} />
         {#if codeError}<p class="error" role="alert">{codeError}</p>{/if}
       </section>
@@ -307,7 +307,7 @@
 
       <button type="submit" class="primary" disabled={saving}>Save</button>
       {#if editing}
-        <button type="button" class="danger" onclick={remove}>Delete ticket</button>
+        <button type="button" class="danger" onclick={remove}>Delete booking</button>
       {/if}
     </form>
   {/if}

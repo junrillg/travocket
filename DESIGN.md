@@ -5,7 +5,7 @@ records the direction and the reasons; it does not repeat the numbers.
 
 ## Direction
 
-- **Mode:** Operate. The user completes a task (find a ticket, show the code) under
+- **Mode:** Operate. The user completes a task (find a booking, show its voucher) under
   pressure. Scanability and native iOS expectations beat expression.
 - **Scene:** a gate or bus door, outdoors, bright light, one hand. That picks a light
   theme with near-black ink and large type. Dark mode exists for night use, by colour
@@ -26,14 +26,14 @@ records the direction and the reasons; it does not repeat the numbers.
   glyph is white or ink, whichever contrasts more; every preset and swatch is >= 4.5:1
   (unit-tested). Registry: `src/lib/providers.ts`; icons: `src/lib/icons.ts`.
 - **Type:** the iOS system face, iOS-like sizes (17px body, 34px large title). Titles
-  in the list are 20px so a ticket is readable at arm's length. Tabular numerals so
+  in the list are 20px so a booking is readable at arm's length. Tabular numerals so
   dates and times line up.
 - **Shape:** soft rounded rows (20px) and controls (12px), a light two-layer shadow for
   raised surfaces. No cards inside cards.
 
 ## Screen notes for later tasks
 
-- **List:** date group headings in `--text-xl`. A ticket valid today gets a
+- **List:** date group headings in `--text-xl`. A booking valid today gets a
   `--color-today-soft` row and a solid `--color-today` "Valid today" badge (text, not
   colour alone). Past is collapsed at the bottom.
 - **QR viewer:** `--color-qr-bg` (pure white) in both themes, full bleed with
