@@ -1,8 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
-  <title id="t">Pocketrav</title>
-  <rect width="512" height="512" rx="112" fill="#6a35d0"/>
-  <path d="M168 114a18 18 0 0 1 18-18h140a18 18 0 0 1 18 18v216H168z" fill="#ffffff"/>
-  <path fill-rule="evenodd" fill="#0d1726" d="M186 114h48v48h-48z M195 123v30h30v-30z M201 129h18v18h-18z M278 114h48v48h-48z M287 123v30h30v-30z M293 129h18v18h-18z M186 206h48v48h-48z M195 215v30h30v-30z M201 221h18v18h-18z M278 206h18v18h-18z M302 230h24v24h-24z M278 236h14v14h-14z"/>
-  <path d="M136 262h240v84q0 32-28 44l-92 32-92-32q-28-12-28-44z" fill="#0d1726"/>
-  <path d="M158 284h196v60q0 18-17 26l-81 28-81-28q-17-8-17-26z" fill="none" stroke="#b9a2ff" stroke-width="6" stroke-dasharray="14 10" stroke-linecap="round"/>
+  <title id="t">Travocket</title>
+  <rect width="512" height="512" rx="112" fill="#8FD3F4"/>
+  <g id="art" transform="translate(-24 0)" stroke="#0B2540" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+    <!-- ticket peeking out of the pack -->
+    <g transform="rotate(14 386 196)">
+      <rect x="356" y="140" width="62" height="96" rx="10" fill="#FFC857"/>
+      <path d="M366 176h42" stroke-dasharray="1 14" stroke-width="9"/>
+    </g>
+    <!-- backpack behind the right shoulder -->
+    <rect x="304" y="214" width="128" height="166" rx="38" fill="#0369A1"/>
+    <path d="M320 250q48-20 96 0" fill="none"/>
+    <!-- body -->
+    <ellipse cx="200" cy="458" rx="36" ry="22" fill="#F2F9FE"/>
+    <ellipse cx="296" cy="458" rx="36" ry="22" fill="#F2F9FE"/>
+    <ellipse cx="248" cy="390" rx="114" ry="78" fill="#F2F9FE"/>
+    <!-- straps + chest buckle -->
+    <path d="M190 318v120M306 318v120" stroke="#0369A1" stroke-width="26" stroke-linecap="butt"/>
+    <path d="M190 384h116" stroke="#0369A1" stroke-width="16"/>
+    <rect x="234" y="372" width="28" height="24" rx="6" fill="#0B2540" stroke-width="0"/>
+    <!-- paws holding the straps -->
+    <ellipse cx="176" cy="404" rx="30" ry="26" fill="#FFFFFF"/>
+    <ellipse cx="320" cy="404" rx="30" ry="26" fill="#FFFFFF"/>
+    <!-- ears -->
+    <circle cx="158" cy="142" r="38" fill="#FFFFFF"/>
+    <circle cx="318" cy="142" r="38" fill="#FFFFFF"/>
+    <circle cx="160" cy="146" r="16" fill="#8FD3F4" stroke-width="0"/>
+    <circle cx="316" cy="146" r="16" fill="#8FD3F4" stroke-width="0"/>
+    <!-- head -->
+    <circle cx="238" cy="232" r="108" fill="#FFFFFF"/>
+    <!-- face -->
+    <g stroke-width="0">
+      <ellipse cx="174" cy="282" rx="18" ry="11" fill="#8FD3F4"/>
+      <ellipse cx="302" cy="282" rx="18" ry="11" fill="#8FD3F4"/>
+      <circle cx="198" cy="242" r="15" fill="#0B2540"/>
+      <circle cx="278" cy="242" r="15" fill="#0B2540"/>
+      <circle cx="203" cy="237" r="5" fill="#FFFFFF"/>
+      <circle cx="283" cy="237" r="5" fill="#FFFFFF"/>
+      <ellipse cx="238" cy="270" rx="19" ry="13" fill="#0B2540"/>
+    </g>
+    <path d="M222 292q8 10 16 0q8 10 16 0" fill="none" stroke-width="8"/>
+  </g>
 </svg>

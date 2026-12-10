@@ -1,8 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="t">
-  <title id="t">Pocketrav: trip-ticket QR codes, offline on your iPhone</title>
-  <rect width="1280" height="640" fill="#f2f4f7"/>
-  <image href="../public/favicon.svg" x="160" y="200" width="240" height="240"/>
-  <text x="456" y="300" font-family="-apple-system, BlinkMacSystemFont, system-ui, Helvetica Neue, sans-serif" font-size="96" font-weight="700" fill="#0d1726">Pocketrav</text>
-  <text x="460" y="372" font-family="-apple-system, BlinkMacSystemFont, system-ui, Helvetica Neue, sans-serif" font-size="36" fill="#4a5568">Trip-ticket QR codes, offline on your iPhone.</text>
-  <text x="460" y="420" font-family="-apple-system, BlinkMacSystemFont, system-ui, Helvetica Neue, sans-serif" font-size="36" fill="#4a5568">Nothing leaves the phone.</text>
+  <title id="t">Travocket: every booking's QR tickets, offline on your iPhone</title>
+  <rect width="1280" height="640" fill="#F2F9FE"/>
+  <rect y="600" width="1280" height="40" fill="#8FD3F4"/>
+  <svg x="140" y="180" width="280" height="280" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#8FD3F4"/>
+  <g id="art" transform="translate(-24 0)" stroke="#0B2540" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+    <!-- ticket peeking out of the pack -->
+    <g transform="rotate(14 386 196)">
+      <rect x="356" y="140" width="62" height="96" rx="10" fill="#FFC857"/>
+      <path d="M366 176h42" stroke-dasharray="1 14" stroke-width="9"/>
+    </g>
+    <!-- backpack behind the right shoulder -->
+    <rect x="304" y="214" width="128" height="166" rx="38" fill="#0369A1"/>
+    <path d="M320 250q48-20 96 0" fill="none"/>
+    <!-- body -->
+    <ellipse cx="200" cy="458" rx="36" ry="22" fill="#F2F9FE"/>
+    <ellipse cx="296" cy="458" rx="36" ry="22" fill="#F2F9FE"/>
+    <ellipse cx="248" cy="390" rx="114" ry="78" fill="#F2F9FE"/>
+    <!-- straps + chest buckle -->
+    <path d="M190 318v120M306 318v120" stroke="#0369A1" stroke-width="26" stroke-linecap="butt"/>
+    <path d="M190 384h116" stroke="#0369A1" stroke-width="16"/>
+    <rect x="234" y="372" width="28" height="24" rx="6" fill="#0B2540" stroke-width="0"/>
+    <!-- paws holding the straps -->
+    <ellipse cx="176" cy="404" rx="30" ry="26" fill="#FFFFFF"/>
+    <ellipse cx="320" cy="404" rx="30" ry="26" fill="#FFFFFF"/>
+    <!-- ears -->
+    <circle cx="158" cy="142" r="38" fill="#FFFFFF"/>
+    <circle cx="318" cy="142" r="38" fill="#FFFFFF"/>
+    <circle cx="160" cy="146" r="16" fill="#8FD3F4" stroke-width="0"/>
+    <circle cx="316" cy="146" r="16" fill="#8FD3F4" stroke-width="0"/>
+    <!-- head -->
+    <circle cx="238" cy="232" r="108" fill="#FFFFFF"/>
+    <!-- face -->
+    <g stroke-width="0">
+      <ellipse cx="174" cy="282" rx="18" ry="11" fill="#8FD3F4"/>
+      <ellipse cx="302" cy="282" rx="18" ry="11" fill="#8FD3F4"/>
+      <circle cx="198" cy="242" r="15" fill="#0B2540"/>
+      <circle cx="278" cy="242" r="15" fill="#0B2540"/>
+      <circle cx="203" cy="237" r="5" fill="#FFFFFF"/>
+      <circle cx="283" cy="237" r="5" fill="#FFFFFF"/>
+      <ellipse cx="238" cy="270" rx="19" ry="13" fill="#0B2540"/>
+    </g>
+    <path d="M222 292q8 10 16 0q8 10 16 0" fill="none" stroke-width="8"/>
+  </g>
+  </svg>
+  <text x="472" y="300" font-family="-apple-system, BlinkMacSystemFont, system-ui, Helvetica Neue, sans-serif" font-size="104" font-weight="800" fill="#0B2540">Travocket</text>
+  <text x="476" y="370" font-family="-apple-system, BlinkMacSystemFont, system-ui, Helvetica Neue, sans-serif" font-size="36" fill="#0B2540">Every booking's QR tickets,</text>
+  <text x="476" y="418" font-family="-apple-system, BlinkMacSystemFont, system-ui, Helvetica Neue, sans-serif" font-size="36" fill="#0B2540">offline on your iPhone.</text>
+  <rect x="476" y="446" width="96" height="10" rx="5" fill="#0369A1"/>
 </svg>
