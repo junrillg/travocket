@@ -46,7 +46,7 @@ itself on a desktop, and launching the app should feel finished.
    - Nothing changes on other days.
 8. **Splash.**
    - (a) iOS launch images (`apple-touch-startup-image`) for current iPhone sizes, in light and dark.
-     The purple pocket mark sits on the brand ground, so a Home Screen launch never flashes white.
+     The snow bear mark sits on the light-blue brand ground, so a Home Screen launch never flashes white.
    - (b) A short in-app intro of 600–900 ms: the ticket slides into the pocket and the app fades in.
      It runs once per cold launch and is skipped under `prefers-reduced-motion`. A tap skips it, and
      it never delays the list or a QR beyond that time.
@@ -98,7 +98,7 @@ itself on a desktop, and launching the app should feel finished.
     the user sees.
 - Ticket links go through the existing `safeLink`: http and https only, opened with
   `rel="noopener noreferrer"`.
-- Design through `/impeccable`, following the incumbent purple system in DESIGN.md. The QR viewer
+- Design through `/impeccable`, following the sky-blue system in DESIGN.md. The QR viewer
   stays pure white.
 
 ## Approaches considered
@@ -144,7 +144,7 @@ itself on a desktop, and launching the app should feel finished.
 - **Deploys.** Each phase merges and deploys on its own, and each leaves the site consistent. Phase 1
   ships the rename together with the new fields and README changes.
 - **Launch image ground.** It follows the device theme: the existing `--color-bg` light `#f2f4f7` and
-  dark `#0b0f15`, with the purple mark centred. A pinned theme that differs from the device's shows
+  dark `#0b0f15`, with the bear mark centred. A pinned theme that differs from the device's shows
   the device-theme image for the moment before the app paints. That is accepted.
 
 ## Naming check (2026-12-10)

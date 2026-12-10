@@ -21,20 +21,20 @@
 
   /* Vite's lightningcss lowers light-dark() to --lightningcss-light/dark toggles for older Safari; don't set build.cssTarget to esnext. */
   /* ---- Colour: surfaces and ink ----------------------- light | dark ---- */
-  --color-bg: light-dark(#f2f4f7, #0b0f15);            /* page ground */
+  --color-bg: light-dark(#f2f9fe, #0b0f15);            /* page ground */
   --color-surface: light-dark(#ffffff, #161c25);       /* rows, inputs, sheets */
-  --color-ink: light-dark(#0d1726, #eef2f7);           /* primary text, 16:1 | 15:1 on bg */
+  --color-ink: light-dark(#0b2540, #eef2f7);           /* primary text, 14.6:1 | 15:1 on bg */
   --color-ink-muted: light-dark(#4a5568, #a3adbb);     /* secondary text, 6.8:1 | 8.2:1 on bg */
   --color-border: light-dark(#d5dbe3, #2a3340);        /* hairline dividers (decorative only) */
   --color-border-strong: light-dark(#8a94a3, #5c6878); /* input and control outlines, 3:1 on surface */
   --color-pressed: light-dark(#dfe4ec, #232c39);       /* :active feedback (tap highlight is off); neutral tile ground */
 
-  /* ---- Colour: action accent (purple) --------------------------------- */
-  --color-accent: light-dark(#6a35d0, #b9a2ff);        /* buttons, links, focus ring, selection.
-                                                          6.9:1 on surface, 6.3:1 on bg | 7.9:1 on surface, 8.9:1 on bg */
-  --color-on-accent: light-dark(#ffffff, #0b0f15);     /* text on --color-accent, 6.9:1 | 8.9:1 */
+  /* ---- Colour: action accent (sky blue; the light logo blue #8fd3f4 is never text) ---- */
+  --color-accent: light-dark(#0369a1, #5cb8f5);        /* buttons, links, focus ring, selection.
+                                                          5.9:1 on surface, 5.6:1 on bg | 7.9:1 on surface, 8.8:1 on bg */
+  --color-on-accent: light-dark(#ffffff, #0b0f15);     /* text on --color-accent, 5.9:1 | 8.8:1 */
   --color-thumb: light-dark(#ffffff, #3a4554);        /* selected segment (raised above --color-pressed track) */
-  --color-accent-soft: light-dark(#efe9fd, #2a2245);   /* selected tile / segment ground; accent on it 5.9:1 | 6.9:1 */
+  --color-accent-soft: light-dark(#e0f2fe, #12324a);   /* selected tile / segment ground; accent on it 5.2:1 | 6.1:1 */
 
   /* ---- Colour: "valid today" (green, never on buttons) ---------------- */
   --color-today: light-dark(#0b7a3e, #3ddc84);         /* badge fill / today text, 5.4:1 with its on-colour */

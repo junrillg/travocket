@@ -4,7 +4,7 @@
 // 'light' | 'dark': data-theme pins color-scheme, and both theme-color metas follow.
 (function () {
   var KEY = 'travocket-theme';
-  var BG = { light: '#f2f4f7', dark: '#0b0f15' }; // --color-bg in each theme
+  var BG = { light: '#f2f9fe', dark: '#0b0f15' }; // --color-bg in each theme
 
   function apply(choice) {
     var root = document.documentElement;

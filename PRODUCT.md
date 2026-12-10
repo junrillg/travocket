@@ -37,15 +37,15 @@ Success: the right QR is on screen within a couple of seconds at the gate, with 
 - Providers show a tile next to their name. Booking platforms (Klook, KKday, Trip.com, Agoda,
   Booking.com, Expedia, GetYourGuide, Viator, Asoview, KidZania, Airbnb, Hotels.com) get an
   original monogram tile: short initials on a fixed brand-like colour. No real logo, logo shape or
-  wordmark is copied. Transport (Bus, Train, Flight, Ferry) gets a white line icon on the app
-  purple. Anything else is Custom: a name, an icon from ~45 travel line icons (Lucide, ISC) and a
+  wordmark is copied. Transport (Bus, Train, Flight, Ferry) gets a white line icon on the app's
+  action blue. Anything else is Custom: a name, an icon from ~45 travel line icons (Lucide, ISC) and a
   tile colour from a small palette. Old free-text providers show a neutral ticket tile.
 - Appearance: System (default, follows the iPhone), Light or Dark, chosen in Settings and kept on
   the phone. The QR viewer stays white in every theme.
 
 ## Brand Commitments
 
-Name: Travocket. Accent: purple (`--color-accent`). Logo: a ticket with a QR code tucked into a pocket, on the purple accent with ink (`public/favicon.svg`; full-bleed icon master `assets/icon.svg`).
+Name: Travocket. Brand: light blue `#8fd3f4` (logo, splash, illustrations only) with action blue `#0369a1` (`--color-accent`) for buttons and links. Logo: an original white snow bear wearing a deep-blue backpack with a ticket peeking out, on the light-blue ground (`public/favicon.svg`; full-bleed icon master `assets/icon.svg`).
 
 ## Evidence on Hand
 

@@ -15,13 +15,14 @@ records the direction and the reasons; it does not repeat the numbers.
   scripts) runs in `<head>` before paint, reads `localStorage['travocket-theme']`, sets
   `data-theme` only when Light or Dark is pinned, and points both `theme-color` metas at that
   theme's ground. Settings calls `window.travocketTheme.set()`.
-- **Colour strategy:** Restrained. Cool neutrals, one purple action accent (`#6a35d0` light,
-  `#b9a2ff` dark; >= 6.3:1 on every ground, on-accent text >= 6.9:1), and one green reserved
+- **Colour strategy:** Restrained. Cool neutrals, one sky-blue action accent (`#0369a1` light,
+  `#5cb8f5` dark; >= 5.6:1 on every ground, on-accent text >= 5.9:1). The light logo blue
+  `#8fd3f4` is for the logo, splash and illustrations only, never text, and one green reserved
   only for "valid today". Red only for destructive actions. The green never appears on
   buttons or provider tiles, so "today" can't be mistaken for "tap here".
 - **Provider tiles:** the one place colour is plentiful, and it is contained in 40px rounded
   squares (28px in the QR header). Brand presets: fixed brand-like ground with initials;
-  transport: purple ground, white Lucide line icon; custom: user icon + palette ground. The
+  transport: action-blue ground, white Lucide line icon; custom: user icon + palette ground. The
   glyph is white or ink, whichever contrasts more; every preset and swatch is >= 4.5:1
   (unit-tested). Registry: `src/lib/providers.ts`; icons: `src/lib/icons.ts`.
 - **Type:** the iOS system face, iOS-like sizes (17px body, 34px large title). Titles

@@ -23,8 +23,8 @@ export default defineConfig({
         short_name: 'Travocket',
         display: 'standalone',
         start_url: '/',
-        background_color: '#f2f4f7', // --color-bg (light)
-        theme_color: '#f2f4f7', // matches the light theme-color meta in index.html
+        background_color: '#f2f9fe', // --color-bg (light)
+        theme_color: '#f2f9fe', // matches the light theme-color meta in index.html
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

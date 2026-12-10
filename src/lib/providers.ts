@@ -39,7 +39,8 @@ export interface Swatch { key: string; label: string; bg: string }
 
 /** Custom tile backgrounds (Settings-independent: the same in both themes). */
 export const SWATCHES: readonly Swatch[] = [
-  { key: 'purple', label: 'Purple', bg: '#6a35d0' }, // the app accent; white glyph 6.9:1
+  { key: 'sky', label: 'Sky blue', bg: '#0369a1' }, // the app accent; white glyph 5.9:1
+  { key: 'purple', label: 'Purple', bg: '#6a35d0' },
   { key: 'indigo', label: 'Indigo', bg: '#3730a3' },
   { key: 'blue', label: 'Blue', bg: '#1d4ed8' },
   { key: 'teal', label: 'Teal', bg: '#0f766e' },
@@ -50,9 +51,9 @@ export const SWATCHES: readonly Swatch[] = [
   { key: 'brown', label: 'Brown', bg: '#7c4a1e' },
   { key: 'slate', label: 'Slate', bg: '#475569' },
 ];
-export const DEFAULT_SWATCH = 'purple';
-/** Transport tiles: the app's purple, fixed in both themes. */
-const ACCENT_TILE = '#6a35d0';
+export const DEFAULT_SWATCH = 'sky';
+/** Transport tiles: the app's action blue, fixed in both themes. */
+const ACCENT_TILE = '#0369a1';
 
 const WHITE = '#ffffff';
 const INK = '#0d1726'; // --color-ink (light)

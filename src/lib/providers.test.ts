@@ -3,7 +3,7 @@ import {
   contrast, glyphOn, findPreset, resolveProvider, ICON_KEYS, ICON_LABELS, PROVIDER_PRESETS, SWATCHES,
 } from './providers';
 
-const PURPLE = '#6a35d0';
+const ACCENT = '#0369a1';
 
 describe('resolveProvider', () => {
   it('matches a booking preset case-insensitively, ignoring spaces', () =>
@@ -11,14 +11,14 @@ describe('resolveProvider', () => {
       kind: 'brand', label: 'Klook', mark: 'KL', bg: '#ff5b00', fg: '#0d1726',
     }));
 
-  it('gives transport presets the purple tile with a white icon', () =>
+  it('gives transport presets the accent tile with a white icon', () =>
     expect(resolveProvider({ provider: 'bus' })).toEqual({
-      kind: 'icon', label: 'Bus', icon: 'bus', bg: PURPLE, fg: '#ffffff',
+      kind: 'icon', label: 'Bus', icon: 'bus', bg: ACCENT, fg: '#ffffff',
     }));
 
   it('a preset name wins over stored custom fields', () =>
     expect(resolveProvider({ provider: 'Flight', providerIcon: 'food', providerColor: 'red' })).toMatchObject({
-      icon: 'plane', bg: PURPLE,
+      icon: 'plane', bg: ACCENT,
     }));
 
   it('uses the custom icon and colour', () =>
@@ -26,9 +26,9 @@ describe('resolveProvider', () => {
       kind: 'icon', label: 'Night market', icon: 'food', bg: '#b45309', fg: '#ffffff',
     }));
 
-  it('custom with an unknown colour key gets the default purple', () =>
+  it('custom with an unknown colour key gets the default accent', () =>
     expect(resolveProvider({ provider: 'X', providerIcon: 'zoo', providerColor: 'neon' })).toMatchObject({
-      icon: 'zoo', bg: PURPLE,
+      icon: 'zoo', bg: ACCENT,
     }));
 
   it('falls back to the ticket icon for an unknown icon key', () =>
