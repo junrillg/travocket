@@ -5,6 +5,8 @@
   import { resolveProvider } from '../lib/providers';
   import ProviderTile from './ProviderTile.svelte';
   import { keepAwake } from '../lib/wakelock';
+  import { buildIcs, downloadIcs, loadReminders } from '../lib/reminders';
+  import CalendarPlus from '@lucide/svelte/icons/calendar-plus';
   import type { Ticket } from '../lib/types';
 
   let { id, onClose }: { id: string; onClose: () => void } = $props();
@@ -83,6 +85,14 @@
         {#if ticket?.ref}<p class="ref">Booking no. {ticket.ref}</p>{/if}
       </div>
     </div>
+    {#if ticket}
+      <button
+        class="calendar"
+        aria-label="Add to Calendar"
+        title="Add to Calendar"
+        onclick={() => ticket && downloadIcs(buildIcs([ticket], loadReminders()))}
+      ><CalendarPlus size={24} aria-hidden="true" /></button>
+    {/if}
     <button class="close" onclick={onClose}>Close</button>
   </header>
 
@@ -192,6 +202,12 @@
     background: none;
     color: var(--color-qr-ink);
     font-weight: var(--weight-bold);
+  }
+  .calendar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0;
   }
   button:active,
   .booking:active,

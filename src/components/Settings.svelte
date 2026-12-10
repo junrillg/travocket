@@ -3,9 +3,17 @@
   import { deleteAll, deletePast } from '../lib/storage';
   import { DEFAULT_LABELS, loadLabels, saveLabels } from '../lib/labels';
   import { todayISO } from '../lib/dates';
+  import { BEFORE_MIN, DAY_BEFORE, buildIcs, downloadIcs, loadReminders, saveReminders, upcoming } from '../lib/reminders';
+  import type { Ticket } from '../lib/types';
   import type { ThemeChoice } from '../theme';
 
-  let { onClose, onChanged }: { onClose: () => void; onChanged: () => void } = $props();
+  let { tickets, onClose, onChanged }: { tickets: Ticket[]; onClose: () => void; onChanged: () => void } = $props();
+
+  let reminders = $state(loadReminders());
+  const save = () => saveReminders($state.snapshot(reminders));
+  const due = $derived(upcoming(tickets, todayISO()));
+  const addAll = () => downloadIcs(buildIcs(due, reminders));
+  const beforeLabel = (m: number) => (m < 60 ? `${m} min` : `${m / 60} h`);
 
   const THEMES: { value: ThemeChoice; label: string }[] = [
     { value: 'system', label: 'System' },
@@ -105,6 +113,26 @@
   </section>
 
   <section>
+    <h2>Reminders</h2>
+    <label class="field">
+      <span>Day before</span>
+      <select bind:value={reminders.dayBefore} onchange={save}>
+        <option value={null}>Off</option>
+        {#each DAY_BEFORE as t (t)}<option value={t}>{t}</option>{/each}
+      </select>
+    </label>
+    <label class="field">
+      <span>Before start</span>
+      <select bind:value={reminders.beforeMin} onchange={save}>
+        <option value={null}>Off</option>
+        {#each BEFORE_MIN as m (m)}<option value={m}>{beforeLabel(m)}</option>{/each}
+      </select>
+    </label>
+    <p class="muted">Alerts on the events Travocket adds to your Calendar. Bookings without a time only get the day-before alert. Add a booking again after you edit it.</p>
+    <button class="secondary" onclick={addAll} disabled={due.length === 0}>Add all upcoming bookings to Calendar</button>
+  </section>
+
+  <section>
     <h2>Bookings</h2>
     <button class="secondary" onclick={clearPast}>Clear past bookings</button>
     <button class="danger" onclick={removeAll}>Delete all bookings</button>
@@ -182,9 +210,31 @@
     appearance: none;
     -webkit-appearance: none;
   }
+  .field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  select {
+    min-width: 7rem;
+    min-height: var(--tap-min);
+    padding: 0 var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+  }
+  select:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
   button {
     border: 0;
     background: none;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
   }
   .plain {
     min-height: var(--tap-min);

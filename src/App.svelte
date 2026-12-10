@@ -71,7 +71,7 @@
     <QrViewer id={view.id} onClose={() => go({ name: 'list' })} />
   {/key}
 {:else}
-  <Settings onClose={() => go({ name: 'list' })} onChanged={refresh} />
+  <Settings {tickets} onClose={() => go({ name: 'list' })} onChanged={refresh} />
 {/if}
 
 {#if intro}<Intro onDone={() => (intro = false)} />{/if}
