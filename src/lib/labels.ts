@@ -1,4 +1,4 @@
-export const DEFAULT_LABELS = ['Papa', 'Mama', 'Daughter 1', 'Daughter 2'];
+export const DEFAULT_LABELS = ['Adult', 'Child'];
 
 const KEY = 'travocket-labels';
 const MAX_LABELS = 12;

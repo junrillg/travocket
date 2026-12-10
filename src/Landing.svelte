@@ -86,7 +86,7 @@
           </p>
           <dl>
             <div><dt>A voucher for each person</dt><dd>Add as many as the booking has. A counter shows which one is up.</dd></div>
-            <div><dt>Labels you can read at a glance</dt><dd>Papa, Mama, Adult 1, Child. Quick-pick labels save typing, and a tap jumps straight to that voucher.</dd></div>
+            <div><dt>Labels you can read at a glance</dt><dd>Adult, Child or your own names. Quick-pick labels save typing, and a tap jumps straight to that voucher.</dd></div>
             <div><dt>Its own link, one tap away</dt><dd>If a voucher came with a link, “Open voucher link ↗” sits under its code.</dd></div>
           </dl>
         </div>

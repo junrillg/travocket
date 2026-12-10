@@ -28,7 +28,7 @@ itself on a desktop, and launching the app should feel finished.
 3. **Ticket picker.** It is already shipped (chips at the bottom jump to a ticket). Keep it and use
    the labels.
 4. **Quick labels.**
-   - The form offers one-tap label chips: Papa, Mama, Daughter 1 and Daughter 2 by default.
+   - The form offers one-tap label chips: Adult and Child by default (owner change; was Papa, Mama, Daughter 1, Daughter 2).
    - Settings edits the list.
    - The list is stored on the phone only, in localStorage.
 5. **Booking number.**
