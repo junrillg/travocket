@@ -51,20 +51,23 @@ itself on a desktop, and launching the app should feel finished.
      It runs once per cold launch and is skipped under `prefers-reduced-motion`. A tap skips it, and
      it never delays the list or a QR beyond that time.
 9. **Desktop landing page.**
-   - On a device with `(hover: hover) and (pointer: fine)` that is not running standalone,
-     `pocketrav.pages.dev` shows a landing page instead of the app.
-   - iPhone and iPad always get the app.
+   - The choice depends only on window width.
+   - Wider than 768 CSS px: `pocketrav.pages.dev` shows the landing page.
+   - 768 px or narrower: it shows the app. That covers an iPhone, or a desktop window made narrow.
+   - It switches live as the window is resized.
+   - The Home Screen app (`display-mode: standalone`) always shows the app.
+   - There is no "Open the app here" link, so a desktop visitor never sees the app at full width
+     (owner decision).
    - The page holds:
      - what Pocketrav is;
      - real app screenshots;
-     - original graphics (owner asked for graphics): SVG illustrations in the brand style, such as a
-       pocket, tickets and a phone frame;
+     - original graphics: SVG illustrations in the brand style, such as a pocket, tickets and a phone
+       frame;
      - how it works in three steps;
      - the privacy promise (everything stays on the phone, nothing uploaded);
      - a QR code of `https://pocketrav.pages.dev` to open it on an iPhone, with the "Share → Add to
        Home Screen" steps;
      - a link to the GitHub repo.
-   - A small "Open the app here" link lets a desktop visitor use the app anyway.
 
 ## Non-goals
 
@@ -106,7 +109,7 @@ itself on a desktop, and launching the app should feel finished.
 | B. "Attraction" | Reads wrong for a bus, train or hotel. |
 | C. "Pass" (Wallet style) | Generic, but "4 passes" inside one pass is confusing. |
 | Landing: separate route `/about` | A desktop visitor to the root URL would still see a phone app first. Rejected. |
-| **Landing: same URL, chosen by input type, chosen** | One URL to share. The phone always gets the app. |
+| **Landing: same URL, chosen by window width (owner decision)** | One URL to share. The phone always gets the app. |
 
 ## Decided by the owner
 
@@ -132,9 +135,7 @@ itself on a desktop, and launching the app should feel finished.
   "A tap skips it" is dropped.
 - **GitHub link.** The repo is already public (`junrillg/pocketrav`), so the landing page links to it
   directly.
-- **"Open the app here".** It remembers the choice on that computer in localStorage
-  (`pocketrav-desktop-app`). Settings gets an "About Pocketrav" link back to the landing page, which
-  clears the choice.
+- **"Open the app here".** Dropped by the owner. Width alone decides, as in goal 9.
 - **Next marker.**
   - It considers every booking valid today, including multi-day ones that started earlier, with a
     time at or after now.
