@@ -12,6 +12,7 @@
   import { loadLabels } from '../lib/labels';
   import { newId, validateTicket } from '../lib/ticket';
   import { loadImage } from '../lib/image';
+  import { TRAVEL_ZONES, deviceZone, zoneLabel } from '../lib/tz';
   import type { Ticket } from '../lib/types';
 
   let { id, onDone }: { id?: string; onDone: () => void } = $props();
@@ -39,6 +40,8 @@
   let startDate = $state('');
   let endDate = $state('');
   let time = $state('');
+  let tz = $state(''); // '' = the phone's zone
+  const phoneZone = deviceZone();
   let link = $state('');
   let ref = $state('');
   let note = $state('');
@@ -80,6 +83,7 @@
       startDate = t.startDate;
       endDate = t.endDate ?? '';
       time = t.time ?? '';
+      tz = t.tz ?? '';
       link = t.link ?? '';
       ref = t.ref ?? '';
       note = t.note ?? '';
@@ -140,6 +144,7 @@
       startDate,
       endDate: opt(endDate),
       time: opt(time),
+      tz: opt(time) && tz ? tz : undefined,
       ref: opt(ref),
       link: opt(link),
       note: opt(note),
@@ -270,10 +275,22 @@
         </label>
       </div>
 
-      <label class="field">
-        <span>Time (optional)</span>
-        <input type="time" bind:value={time} />
-      </label>
+      <div class="pair">
+        <label class="field">
+          <span>Time (optional)</span>
+          <input type="time" bind:value={time} />
+        </label>
+        {#if time}
+          <label class="field">
+            <span>Time zone</span>
+            <select bind:value={tz}>
+              <option value="">Phone's time zone ({phoneZone})</option>
+              {#if tz && !(TRAVEL_ZONES as readonly string[]).includes(tz)}<option value={tz}>{zoneLabel(tz)}</option>{/if}
+              {#each TRAVEL_ZONES as z (z)}<option value={z}>{zoneLabel(z)}</option>{/each}
+            </select>
+          </label>
+        {/if}
+      </div>
 
       <label class="field">
         <span>Booking link (optional)</span>
@@ -388,6 +405,16 @@
   }
   textarea {
     resize: vertical;
+  }
+  /* Native chevron kept; same box as the other fields. */
+  select {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--tap-min);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
   }
   input[type='date'] {
     width: 100%;

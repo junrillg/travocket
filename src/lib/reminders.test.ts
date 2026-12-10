@@ -54,6 +54,13 @@ describe('buildIcs', () => {
     expect(l.filter((x) => x === 'BEGIN:VALARM')).toHaveLength(2);
     expect(l.filter((x) => x.startsWith('TRIGGER:'))).toEqual(['TRIGGER:-PT18H', 'TRIGGER:-PT2H']);
   });
+  it('writes a zoned booking in UTC with alarms from its own wall time', () => {
+    const l = lines(buildIcs([ticket({ time: '14:00', tz: 'Asia/Manila' })], DEFAULT_REMINDERS, NOW));
+    expect(l).toContain('DTSTART:20261218T060000Z');
+    expect(l).toContain('DTEND:20261218T070000Z');
+    // 20:00 the evening before in Manila: 18 h before 14:00.
+    expect(l.filter((x) => x.startsWith('TRIGGER:'))).toEqual(['TRIGGER:-PT18H', 'TRIGGER:-PT2H']);
+  });
   it('rolls a late timed event into the next day', () => {
     expect(lines(buildIcs([ticket({ time: '23:30' })], DEFAULT_REMINDERS, NOW))).toContain('DTEND:20261219T003000');
   });

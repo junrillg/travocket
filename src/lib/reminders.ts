@@ -1,5 +1,6 @@
 import { isPast } from './dates';
 import { safeLink } from './ticket';
+import { instantOf } from './tz';
 import type { Ticket } from './types';
 
 export const DAY_BEFORE = ['18:00', '20:00', '21:00'] as const;
@@ -84,7 +85,11 @@ export function fold(line: string): string {
 function event(t: Ticket, r: Reminders, stamp: string): string[] {
   const lines = ['BEGIN:VEVENT', `UID:${t.id}@travocket`, `DTSTAMP:${stamp}`];
   const startMin = t.time ? minutes(t.time) : 0;
-  if (t.time) {
+  if (t.time && t.tz) {
+    // A zoned booking fires at its true instant on any phone; alarms stay relative to it.
+    const start = instantOf(t.startDate, t.time, t.tz);
+    lines.push(`DTSTART:${utcStamp(new Date(start))}`, `DTEND:${utcStamp(new Date(start + 3_600_000))}`);
+  } else if (t.time) {
     lines.push(`DTSTART:${localStamp(localDate(t.startDate, startMin))}`, `DTEND:${localStamp(localDate(t.startDate, startMin + 60))}`);
   } else {
     const end = localDate(t.endDate ?? t.startDate);
@@ -105,7 +110,7 @@ function event(t: Ticket, r: Reminders, stamp: string): string[] {
   return lines;
 }
 
-/** One VCALENDAR with a VEVENT per ticket. Times are floating local (no TZID). */
+/** One VCALENDAR with a VEVENT per ticket. Times are floating local (no TZID), or UTC for a booking with a tz. */
 export function buildIcs(tickets: Ticket[], r: Reminders, now: Date = new Date()): string {
   const stamp = utcStamp(now);
   const lines = [

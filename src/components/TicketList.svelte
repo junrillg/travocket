@@ -2,7 +2,8 @@
   import type { Ticket } from '../lib/types';
   import ProviderTile from './ProviderTile.svelte';
   import { resolveProvider } from '../lib/providers';
-  import { formatDay, formatRange, formatTime, groupTickets, isValidToday, nextBookingId, nowHHMM, todayISO } from '../lib/dates';
+  import { formatBookingTime } from '../lib/tz';
+  import { formatDay, formatRange, groupTickets, isValidToday, nextBookingId, nowHHMM, todayISO } from '../lib/dates';
 
   let { tickets, loadError, onRetry, onOpen, onAdd, onEdit, onSettings }: {
     tickets: Ticket[];
@@ -30,7 +31,7 @@
         <span class="title">{t.title}</span>
         <span class="meta">
           <span class="provider">{provider.label}</span>
-          {#if t.time}<span>{formatTime(t.time)}</span>{/if}
+          {#if t.time}<span>{formatBookingTime(t)}</span>{/if}
           {#if t.id === nextId}<span class="next">Next</span>{/if}
           {#if t.endDate}<span>{formatRange(t.startDate, t.endDate)}</span>{/if}
         </span>

@@ -111,6 +111,14 @@ describe('nextBookingId', () => {
     const y = t('y', day, { time: '14:30', createdAt: 1 });
     expect(nextBookingId([x, y], day, '12:00')).toBe('y');
   });
+  it('compares a zoned booking by its true start instant', () => {
+    // London 10:00 = 19:00 in Tokyo (vitest TZ); local 18:00 comes first despite its later wall time.
+    const l = t('l', day, { time: '10:00', tz: 'Europe/London' });
+    const a6 = t('a6', day, { time: '18:00' });
+    expect(nextBookingId([l, a6], day, '12:00', Date.UTC(2026, 11, 10, 3))).toBe('a6');
+    expect(nextBookingId([l], day, '12:00', Date.UTC(2026, 11, 10, 9, 59))).toBe('l');
+    expect(nextBookingId([l], day, '12:00', Date.UTC(2026, 11, 10, 10, 1))).toBeUndefined();
+  });
 });
 
 describe('formatTime', () => {

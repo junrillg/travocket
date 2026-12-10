@@ -1,3 +1,4 @@
+import { instantOf } from './tz';
 import type { Ticket } from './types';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -64,9 +65,14 @@ export function formatTime(hhmm: string): string {
 /** Local HH:MM, comparable as a string with Ticket.time. */
 export const nowHHMM = (d: Date = new Date()): string => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-/** Earliest timed booking valid today that has not started before `now` (untimed are ignored). */
-export function nextBookingId(tickets: Ticket[], today: string, now: string): string | undefined {
+/**
+ * Earliest timed booking valid today that has not started before now (untimed are ignored).
+ * A booking with a tz compares its true start instant with `nowMs`; others compare wall time with `now`.
+ */
+export function nextBookingId(tickets: Ticket[], today: string, now: string, nowMs: number = Date.now()): string | undefined {
+  // A multi-day booking's time is read on today's date, as before.
+  const at = (t: Ticket) => instantOf(today, t.time!, t.tz);
   return tickets
-    .filter((t) => t.time && t.time >= now && isValidToday(t, today))
-    .sort(byTime)[0]?.id;
+    .filter((t) => t.time && isValidToday(t, today) && (t.tz ? at(t) >= Math.floor(nowMs / 60_000) * 60_000 : t.time >= now))
+    .sort((a, b) => (a.tz || b.tz ? at(a) - at(b) || a.createdAt - b.createdAt : byTime(a, b)))[0]?.id;
 }
