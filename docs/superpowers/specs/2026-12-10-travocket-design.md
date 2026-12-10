@@ -1,4 +1,4 @@
-# Pocketrav — design
+# Travocket — design
 
 Date: 2026-12-10 · Status: approved by owner 2026-12-10
 
@@ -6,7 +6,7 @@ Date: 2026-12-10 · Status: approved by owner 2026-12-10
 
 One place on my iPhone for every trip ticket: bus tickets, Klook, KKday, Asoview,
 KidZania and similar. Today they're spread across several apps and emails, so finding
-the right QR at the gate means hunting. Pocketrav lists tickets by date and, on tap,
+the right QR at the gate means hunting. Travocket lists tickets by date and, on tap,
 shows the QR itself, full screen, even with no signal.
 
 The owner is the only person who shows tickets. Nobody else uses the app, and it never
@@ -48,7 +48,7 @@ needs to sync between phones.
 - Storage is IndexedDB. Call `navigator.storage.persist()` after install so iOS doesn't
   evict data. Deleting the home-screen app on iPhone removes its storage, which is
   expected and fine.
-- Hosted at `pocketrav.pages.dev` (Cloudflare Pages project `pocketrav`).
+- Hosted at `travocket.pages.dev` (Cloudflare Pages project `travocket`).
 
 ## Approaches considered
 
@@ -75,12 +75,12 @@ The owner picked **B** for maintainability as the app grows.
   section. Settings has "Clear past tickets" and "Delete all tickets", each confirmed.
 - **Design:** run `/impeccable` for the visual design. The QR viewer is the most
   important screen: fast, uncluttered, nothing on top of the code.
-- **Repo:** private GitHub repo `junrillg/pocketrav`. Before creating it, check that
+- **Repo:** private GitHub repo `junrillg/travocket`. Before creating it, check that
   `gh auth status` shows `junrillg` as the active account. Run `/repo-presentation`
   once the app works: a logo (also used as the PWA/app icon), README and setup
   instructions.
 - **Deploy:** Cloudflare Pages connected to the GitHub repo. Merging to `main` deploys
-  production at `pocketrav.pages.dev`, and other branches get preview URLs. Build
+  production at `travocket.pages.dev`, and other branches get preview URLs. Build
   command `npm run build`, output folder `dist`.
 - **Going public later:** keep the repo clean from day one. No real tickets in fixtures
   or screenshots, no secrets, demo data uses made-up bookings, and `.gitignore` covers

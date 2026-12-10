@@ -2,6 +2,6 @@
 export type ThemeChoice = 'system' | 'light' | 'dark';
 declare global {
   interface Window {
-    pocketravTheme?: { get(): ThemeChoice; set(choice: ThemeChoice): void };
+    travocketTheme?: { get(): ThemeChoice; set(choice: ThemeChoice): void };
   }
 }

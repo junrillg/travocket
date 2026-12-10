@@ -11,10 +11,10 @@
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },
   ];
-  let theme = $state<ThemeChoice>(window.pocketravTheme?.get() ?? 'system');
+  let theme = $state<ThemeChoice>(window.travocketTheme?.get() ?? 'system');
   const setTheme = (choice: ThemeChoice) => {
     theme = choice;
-    window.pocketravTheme?.set(choice);
+    window.travocketTheme?.set(choice);
   };
 
   let used = $state<string>();
@@ -103,7 +103,7 @@
     {#if persisted}
       <p>Saved permanently on this phone</p>
     {:else if persisted === false && !standalone}
-      <p>iOS may clear data if storage runs low — add Pocketrav to your Home Screen</p>
+      <p>iOS may clear data if storage runs low — add Travocket to your Home Screen</p>
     {/if}
     <p class="muted">Deleting the app from your Home Screen removes all its data.</p>
   </section>

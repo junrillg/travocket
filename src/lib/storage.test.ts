@@ -24,11 +24,11 @@ describe('storage', () => {
 
   it('stores image bytes, not a Blob, and still reads legacy Blob records', async () => {
     await saveTicket(make('a', '2026-12-10'));
-    const raw = await get<any>('a', createStore('pocketrav', 'tickets'));
+    const raw = await get<any>('a', createStore('travocket', 'tickets'));
     expect(raw.codes[0].image.buf).toBeInstanceOf(ArrayBuffer);
     expect(raw.codes[0].image).not.toBeInstanceOf(Blob);
 
-    await set('legacy', make('legacy', '2026-12-10'), createStore('pocketrav', 'tickets'));
+    await set('legacy', make('legacy', '2026-12-10'), createStore('travocket', 'tickets'));
     const got = await getTicket('legacy');
     expect(got!.codes[0].image).toBeInstanceOf(Blob);
     expect(got!.codes[0].image.size).toBe(10);

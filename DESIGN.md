@@ -12,9 +12,9 @@ records the direction and the reasons; it does not repeat the numbers.
   tokens only. Settings > Appearance offers System (default), Light and Dark.
 - **Theming mechanism:** every themed colour token is `light-dark(light, dark)` in one `:root`
   block; `color-scheme` picks the half. `public/theme.js` (external, the CSP forbids inline
-  scripts) runs in `<head>` before paint, reads `localStorage['pocketrav-theme']`, sets
+  scripts) runs in `<head>` before paint, reads `localStorage['travocket-theme']`, sets
   `data-theme` only when Light or Dark is pinned, and points both `theme-color` metas at that
-  theme's ground. Settings calls `window.pocketravTheme.set()`.
+  theme's ground. Settings calls `window.travocketTheme.set()`.
 - **Colour strategy:** Restrained. Cool neutrals, one purple action accent (`#6a35d0` light,
   `#b9a2ff` dark; >= 6.3:1 on every ground, on-accent text >= 6.9:1), and one green reserved
   only for "valid today". Red only for destructive actions. The green never appears on

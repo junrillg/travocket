@@ -2,7 +2,7 @@ import { clear, createStore, del, get, set, values, type UseStore } from 'idb-ke
 import { isPast } from './dates';
 import type { Code, Ticket } from './types';
 
-const open = () => createStore('pocketrav', 'tickets');
+const open = () => createStore('travocket', 'tickets');
 let store: UseStore = open();
 
 /** Test hook: swap the live store (e.g. for one that fails). */

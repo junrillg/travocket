@@ -19,8 +19,8 @@ export default defineConfig({
       },
       manifest: {
         id: '/',
-        name: 'Pocketrav',
-        short_name: 'Pocketrav',
+        name: 'Travocket',
+        short_name: 'Travocket',
         display: 'standalone',
         start_url: '/',
         background_color: '#f2f4f7', // --color-bg (light)

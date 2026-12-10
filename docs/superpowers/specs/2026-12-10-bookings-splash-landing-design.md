@@ -1,7 +1,7 @@
-# Pocketrav: bookings, splash and desktop landing (design)
+# Travocket: bookings, splash and desktop landing (design)
 
 Date: 2026-12-10 · Status: draft, awaiting owner approval. Builds on
-[2026-12-10-pocketrav-design.md](2026-12-10-pocketrav-design.md), and every constraint there still holds.
+[2026-12-10-travocket-design.md](2026-12-10-travocket-design.md), and every constraint there still holds.
 
 ## Intent
 
@@ -52,20 +52,20 @@ itself on a desktop, and launching the app should feel finished.
      it never delays the list or a QR beyond that time.
 9. **Desktop landing page.**
    - The choice depends only on window width.
-   - Wider than 768 CSS px: `pocketrav.pages.dev` shows the landing page.
+   - Wider than 768 CSS px: `travocket.pages.dev` shows the landing page.
    - 768 px or narrower: it shows the app. That covers an iPhone, or a desktop window made narrow.
    - It switches live as the window is resized.
    - The Home Screen app (`display-mode: standalone`) always shows the app.
    - There is no "Open the app here" link, so a desktop visitor never sees the app at full width
      (owner decision).
    - The page holds:
-     - what Pocketrav is;
+     - what Travocket is;
      - real app screenshots;
      - original graphics: SVG illustrations in the brand style, such as a pocket, tickets and a phone
        frame;
      - how it works in three steps;
      - the privacy promise (everything stays on the phone, nothing uploaded);
-     - a QR code of `https://pocketrav.pages.dev` to open it on an iPhone, with the "Share → Add to
+     - a QR code of `https://travocket.pages.dev` to open it on an iPhone, with the "Share → Add to
        Home Screen" steps;
      - a link to the GitHub repo.
 
@@ -133,7 +133,7 @@ itself on a desktop, and launching the app should feel finished.
 - **Intro and taps.** The intro overlay uses `pointer-events: none` and only covers the screen while it
   fades. A tap always reaches the list underneath, so a booking is never one tap further away.
   "A tap skips it" is dropped.
-- **GitHub link.** The repo is already public (`junrillg/pocketrav`), so the landing page links to it
+- **GitHub link.** The repo is already public (`junrillg/travocket`), so the landing page links to it
   directly.
 - **"Open the app here".** Dropped by the owner. Width alone decides, as in goal 9.
 - **Next marker.**

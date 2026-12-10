@@ -3,7 +3,7 @@
 // 'system' (default): no data-theme, CSS follows prefers-color-scheme.
 // 'light' | 'dark': data-theme pins color-scheme, and both theme-color metas follow.
 (function () {
-  var KEY = 'pocketrav-theme';
+  var KEY = 'travocket-theme';
   var BG = { light: '#f2f4f7', dark: '#0b0f15' }; // --color-bg in each theme
 
   function apply(choice) {
@@ -37,6 +37,6 @@
     apply(choice);
   }
 
-  window.pocketravTheme = { get: get, set: set };
+  window.travocketTheme = { get: get, set: set };
   apply(get());
 })();

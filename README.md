@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/favicon.svg" width="88" alt="Pocketrav logo: a ticket with a QR code tucked into a pocket">
+  <img src="public/favicon.svg" width="88" alt="Travocket logo: a ticket with a QR code tucked into a pocket">
 </p>
 
-<h1 align="center">Pocketrav</h1>
+<h1 align="center">Travocket</h1>
 
 <p align="center"><b>Every trip ticket's QR code in one place on your iPhone, offline.</b></p>
 <p align="center">Find today's ticket at a glance and show its QR full screen at the gate, with no signal.</p>
@@ -26,7 +26,7 @@
 ## Why
 
 Bus tickets, attraction passes and activity bookings tend to live in several apps and emails, so
-finding the right QR at the gate means hunting. Pocketrav keeps a screenshot of each code, cropped to
+finding the right QR at the gate means hunting. Travocket keeps a screenshot of each code, cropped to
 the code, in a date-ordered list on the phone itself.
 
 ## What it does

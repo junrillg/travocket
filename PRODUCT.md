@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-> Written from the approved spec (`docs/superpowers/specs/2026-12-10-pocketrav-design.md`)
+> Written from the approved spec (`docs/superpowers/specs/2026-12-10-travocket-design.md`)
 > and the Task 6 brief. No interview round was possible; facts marked *(inferred)* are
 > the builder's reading and should be confirmed by the owner.
 
@@ -45,7 +45,7 @@ Success: the right QR is on screen within a couple of seconds at the gate, with 
 
 ## Brand Commitments
 
-Name: Pocketrav. Accent: purple (`--color-accent`). Logo: a ticket with a QR code tucked into a pocket, on the purple accent with ink (`public/favicon.svg`; full-bleed icon master `assets/icon.svg`).
+Name: Travocket. Accent: purple (`--color-accent`). Logo: a ticket with a QR code tucked into a pocket, on the purple accent with ink (`public/favicon.svg`; full-bleed icon master `assets/icon.svg`).
 
 ## Evidence on Hand
 

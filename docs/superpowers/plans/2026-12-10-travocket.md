@@ -1,14 +1,14 @@
-# Pocketrav Implementation Plan
+# Travocket Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** An offline iPhone PWA at `pocketrav.pages.dev` that stores cropped QR screenshots of trip tickets on the phone and shows them full screen, grouped by date.
+**Goal:** An offline iPhone PWA at `travocket.pages.dev` that stores cropped QR screenshots of trip tickets on the phone and shows them full screen, grouped by date.
 
 **Architecture:** A single-page Svelte app with no router: `App.svelte` switches between four views (list, form, viewer, settings) through one `view` state value. Pure logic lives in `src/lib/` (dates, ticket validation, image sizing, storage) and is unit-tested. Everything is stored in IndexedDB through `idb-keyval`, with images kept as Blobs. `vite-plugin-pwa` precaches the shell, and the app makes no network requests at runtime.
 
 **Tech Stack:** Vite, Svelte 5 + TypeScript (`svelte-ts` template), `vite-plugin-pwa`, `idb-keyval`, Vitest + `fake-indexeddb` (dev only). Node 24 (local is v24.18.0).
 
-**Spec:** `docs/superpowers/specs/2026-12-10-pocketrav-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-10-travocket-design.md`
 
 ## Global Constraints
 
@@ -21,8 +21,8 @@
 - Call `navigator.storage.persist()` after install.
 - Crop on save. Store only the crop and never keep the original.
 - Date range: start date required, end date optional. A ticket moves to Past only after its end date (or its start date if it has no end date).
-- GitHub: private repo `junrillg/pocketrav`. Run `gh auth status` and `gh auth switch --user junrillg` before any repo creation or push. No `Co-Authored-By` trailers.
-- Cloudflare Pages project `pocketrav`: build command `npm run build`, output `dist`, production branch `main`.
+- GitHub: private repo `junrillg/travocket`. Run `gh auth status` and `gh auth switch --user junrillg` before any repo creation or push. No `Co-Authored-By` trailers.
+- Cloudflare Pages project `travocket`: build command `npm run build`, output `dist`, production branch `main`.
 - Only one Node-heavy process (build or test) at a time.
 - Dates are stored as local `YYYY-MM-DD` strings and times as `HH:MM`. Never derive "today" from `toISOString()`.
 
@@ -45,7 +45,7 @@
 **Interfaces:**
 - Produces: `npm run dev`, `npm run build` (output `dist`), `npm test` (= `TZ=Asia/Tokyo vitest run`)
 
-- [ ] **Step 1:** Run `git init -b main`, then commit the spec and this plan: `git add docs && git commit -m "docs: pocketrav design and plan"`.
+- [ ] **Step 1:** Run `git init -b main`, then commit the spec and this plan: `git add docs && git commit -m "docs: travocket design and plan"`.
 - [ ] **Step 2:** Scaffold into the current folder with `npm create vite@latest . -- --template svelte-ts`, keeping `docs/`. Delete the demo counter component and its asset.
 - [ ] **Step 3:** `npm i idb-keyval` and `npm i -D vite-plugin-pwa vitest fake-indexeddb`. Look up current `vite-plugin-pwa` and Vitest setup with Context7 before writing their config.
 - [ ] **Step 4:** Set `.gitignore` to the template's entries plus `.env*`, `dist`, `.DS_Store` and `.wrangler`. Write `vitest.config.ts` with `environment: 'node'` and `setupFiles: ['fake-indexeddb/auto']`.
@@ -125,7 +125,7 @@
 
 **Interfaces:**
 - Consumes: `Ticket`, `isPast` and `todayISO`.
-- Produces (all async), using the `idb-keyval` store `createStore('pocketrav', 'tickets')` keyed by `ticket.id`:
+- Produces (all async), using the `idb-keyval` store `createStore('travocket', 'tickets')` keyed by `ticket.id`:
   - `listTickets(): Promise<Ticket[]>`
   - `getTicket(id: string): Promise<Ticket | undefined>`
   - `saveTicket(t: Ticket): Promise<void>`
@@ -263,7 +263,7 @@
   - "Clear past tickets" asks for confirmation, then shows "Removed N".
   - "Delete all tickets" asks for confirmation.
   - Show storage used from `navigator.storage.estimate()` when available.
-  - Show "Saved permanently on this phone" or "iOS may clear data if storage runs low — add Pocketrav to your Home Screen" based on `navigator.storage.persisted()`.
+  - Show "Saved permanently on this phone" or "iOS may clear data if storage runs low — add Travocket to your Home Screen" based on `navigator.storage.persisted()`.
   - Show one line noting that deleting the app from the Home Screen removes all its data.
 - [ ] **Step 2:** In `main.ts`, call `persistStorage()` on start when `matchMedia('(display-mode: standalone)').matches`.
 - [ ] **Step 3:** Run `npm test` (the full suite). Expected: all pass.
@@ -276,7 +276,7 @@
 - Create: `public/_headers`, a placeholder icon set in `public/icons/` (plain coloured square with "P", replaced in Task 13)
 
 **Interfaces:**
-- Produces: the manifest (`name: 'Pocketrav'`, `display: 'standalone'`, `start_url: '/'`, `background_color` and `theme_color` from the Task 6 tokens) and a service worker that precaches every built asset.
+- Produces: the manifest (`name: 'Travocket'`, `display: 'standalone'`, `start_url: '/'`, `background_color` and `theme_color` from the Task 6 tokens) and a service worker that precaches every built asset.
 
 - [ ] **Step 1:** Configure `VitePWA({ registerType: 'autoUpdate', injectRegister: 'script', workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'] }, manifest: {...} })`. Add `<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">` (180×180).
 - [ ] **Step 2:** Write `public/_headers`. The CSP backs up the "nothing leaves the phone" rule.
@@ -295,7 +295,7 @@
 
 - [ ] **Step 1:** Run `gh auth status`. If `junrillg` isn't the active account, run `gh auth switch --user junrillg`, then run `gh auth status` again. Expected: `junrillg` is active.
 - [ ] **Step 2:** Scan the history for personal data with `git log -p | grep -iE 'BEGIN .*PRIVATE|password|token|@gmail'`. Expected: no matches.
-- [ ] **Step 3:** Run `gh repo create junrillg/pocketrav --private --source . --push`. Expected: `gh repo view junrillg/pocketrav --json visibility` shows `PRIVATE`.
+- [ ] **Step 3:** Run `gh repo create junrillg/travocket --private --source . --push`. Expected: `gh repo view junrillg/travocket --json visibility` shows `PRIVATE`.
 
 ### Task 13: Repo presentation and real icon
 
@@ -311,10 +311,10 @@
 
 **Files:** none (dashboard settings).
 
-- [ ] **Step 1:** Authenticate the Cloudflare MCP if it's possible to connect git through it. Otherwise, the owner does this step in the dashboard: Workers & Pages → Create → Pages → Connect to Git, select `junrillg/pocketrav`, set project name `pocketrav`, production branch `main`, build `npm run build`, output `dist` and env `NODE_VERSION=24`. If `pocketrav` is taken, stop and tell the owner, because the URL would differ.
+- [ ] **Step 1:** Authenticate the Cloudflare MCP if it's possible to connect git through it. Otherwise, the owner does this step in the dashboard: Workers & Pages → Create → Pages → Connect to Git, select `junrillg/travocket`, set project name `travocket`, production branch `main`, build `npm run build`, output `dist` and env `NODE_VERSION=24`. If `travocket` is taken, stop and tell the owner, because the URL would differ.
 - [ ] **Step 2:** Check the first deploy:
-  - `curl -sI https://pocketrav.pages.dev` returns `200` and the CSP header.
-  - `https://pocketrav.pages.dev/sw.js` returns `200`.
+  - `curl -sI https://travocket.pages.dev` returns `200` and the CSP header.
+  - `https://travocket.pages.dev/sw.js` returns `200`.
 - [ ] **Step 3:** Prove that a merge deploys: merge a trivial PR, such as a README tweak, and confirm the new deploy shows in Pages for `main`.
 - [ ] **Step 4:** Owner check on the iPhone:
   - Open the site in Safari, then Share → Add to Home Screen.
