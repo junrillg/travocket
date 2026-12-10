@@ -34,14 +34,13 @@
   .mark {
     width: 28vw;
     height: 28vw;
-    animation: grow 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   .mark :global(svg) {
     display: block;
     width: 100%;
     height: 100%;
   }
-  /* The ticket sits behind the pack in the SVG, so sliding it up reads as it popping out. */
+  /* The ticket sits behind the pack in the SVG, so sliding it down reads as it tucking into the pocket. */
   .mark :global(.ticket) {
     animation: ticket 400ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both;
   }
@@ -51,11 +50,8 @@
     font-weight: var(--weight-bold);
     letter-spacing: -0.01em;
   }
-  @keyframes grow {
-    from { scale: 0.9; }
-  }
   @keyframes ticket {
-    from { translate: 0 70px; }
+    to { translate: 0 90px; }
   }
   @keyframes fade {
     to { opacity: 0; }

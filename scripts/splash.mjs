@@ -25,7 +25,7 @@ const out = join(root, 'public/splash')
 // CSS portrait size and device pixel ratio. Keep in sync with the links in index.html.
 const SIZES = [
   [430, 932, 3], [393, 852, 3], [428, 926, 3], [390, 844, 3], [414, 896, 3], [375, 812, 3],
-  [414, 896, 2], [375, 667, 2], [320, 568, 2], [440, 956, 3], [402, 874, 3],
+  [414, 896, 2], [375, 667, 2], [320, 568, 2], [440, 956, 3], [402, 874, 3], [420, 912, 3],
 ]
 const THEMES = { light: { bg: '#f2f9fe', ink: '#0b2540' }, dark: { bg: '#0b0f15', ink: '#eef2f7' } }
 

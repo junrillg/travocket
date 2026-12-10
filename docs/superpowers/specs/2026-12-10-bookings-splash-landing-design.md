@@ -143,7 +143,7 @@ itself on a desktop, and launching the app should feel finished.
     the front. There is no timer.
 - **Deploys.** Each phase merges and deploys on its own, and each leaves the site consistent. Phase 1
   ships the rename together with the new fields and README changes.
-- **Launch image ground.** It follows the device theme: the existing `--color-bg` light `#f2f4f7` and
+- **Launch image ground.** It follows the device theme: the existing `--color-bg` light `#f2f9fe` and
   dark `#0b0f15`, with the bear mark centred. A pinned theme that differs from the device's shows
   the device-theme image for the moment before the app paints. That is accepted.
 

@@ -1,7 +1,6 @@
 import { mount, unmount } from 'svelte'
 import './app.css'
 import App from './App.svelte'
-import Landing from './Landing.svelte'
 import { persistStorage } from './lib/storage'
 import { chooseSurface } from './lib/surface'
 
@@ -9,20 +8,27 @@ const standalone = matchMedia('(display-mode: standalone)').matches
 // Ask iOS to keep our data once the app is installed to the Home Screen.
 if (standalone) void persistStorage()
 
-// Wide browser windows get the landing page, narrow ones (and the Home Screen app) the app.
-// Crossing 768px swaps them in place: no reload, nothing the app stores is touched.
+// Wide mouse-driven windows get the landing page; narrow ones, touch phones (any orientation) and
+// the Home Screen app get the app. Crossing 768px swaps them in place: no reload, nothing the app stores is touched.
+// The landing is a separate chunk, fetched only when that surface is chosen (still precached for offline).
 const target = document.getElementById('app')!
-const pick = () => chooseSurface({ width: innerWidth, standalone })
+const coarseQuery = matchMedia('(pointer: coarse)')
+const pick = () => chooseSurface({ width: innerWidth, standalone, coarse: coarseQuery.matches })
+const show = async (surface: 'app' | 'landing') =>
+  mount(surface === 'app' ? App : (await import('./Landing.svelte')).default, { target })
+
 let current = pick()
-let instance = mount(current === 'app' ? App : Landing, { target })
+let instance = await show(current)
 
 if (!standalone) {
-  matchMedia('(max-width: 768px)').addEventListener('change', () => {
+  const reevaluate = async () => {
     const next = pick()
     if (next === current) return
     void unmount(instance)
     current = next
-    instance = mount(next === 'app' ? App : Landing, { target })
+    instance = await show(next)
     scrollTo(0, 0)
-  })
+  }
+  matchMedia('(max-width: 768px)').addEventListener('change', reevaluate)
+  coarseQuery.addEventListener('change', reevaluate)
 }

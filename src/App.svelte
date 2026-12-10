@@ -1,3 +1,8 @@
+<script module lang="ts">
+  // App remounts whenever the window crosses 768px; the intro plays once per page load, not per mount.
+  let introPlayed = false;
+</script>
+
 <script lang="ts">
   import { onMount } from 'svelte';
   import TicketForm from './components/TicketForm.svelte';
@@ -17,8 +22,9 @@
   let view = $state<View>({ name: 'list' });
   let tickets = $state<Ticket[]>([]);
   let loadError = $state(false);
-  // Once per page load (App mounts once), never under reduced motion, gone on the first navigation.
-  let intro = $state(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Once per page load (module flag survives remounts), never under reduced motion, gone on the first navigation.
+  let intro = $state(!introPlayed && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  introPlayed = true;
 
   async function refresh() {
     try {
