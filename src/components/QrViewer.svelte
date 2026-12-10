@@ -9,7 +9,7 @@
 
   let { id, onClose }: { id: string; onClose: () => void } = $props();
 
-  type Slide = { id: string; label?: string; url: string };
+  type Slide = { id: string; label?: string; link?: string; url: string };
 
   let status = $state<'loading' | 'ready' | 'missing' | 'error'>('loading');
   let ticket = $state<Ticket>();
@@ -25,6 +25,8 @@
   let release: (() => void) | undefined;
 
   const link = $derived(safeLink(ticket?.link));
+  // Slides without a voucher link keep the same height so the QR and picker don't jump while swiping.
+  const hasLinks = $derived(slides.some((s) => s.link));
 
   async function load() {
     status = 'loading';
@@ -36,7 +38,7 @@
         return;
       }
       ticket = t;
-      slides = t.codes.map((c) => ({ id: c.id, label: c.label, url: URL.createObjectURL(c.image) }));
+      slides = t.codes.map((c) => ({ id: c.id, label: c.label, link: safeLink(c.link), url: URL.createObjectURL(c.image) }));
       status = 'ready';
     } catch {
       if (!destroyed) status = 'error';
@@ -76,7 +78,10 @@
   <header>
     <div class="heading">
       {#if ticket}<ProviderTile info={resolveProvider(ticket)} size="sm" />{/if}
-      <h1>{ticket?.title ?? ''}</h1>
+      <div class="titles">
+        <h1>{ticket?.title ?? ''}</h1>
+        {#if ticket?.ref}<p class="ref">Booking no. {ticket.ref}</p>{/if}
+      </div>
     </div>
     <button class="close" onclick={onClose}>Close</button>
   </header>
@@ -87,6 +92,11 @@
         <figure class="slide">
           <img src={s.url} alt={s.label || `Voucher ${i + 1} QR code`} />
           {#if s.label}<figcaption>{s.label}</figcaption>{/if}
+          {#if s.link}
+            <a class="voucher-link" href={s.link} target="_blank" rel="noopener noreferrer">Open voucher link ↗</a>
+          {:else if hasLinks}
+            <span class="link-slot" aria-hidden="true"></span>
+          {/if}
         </figure>
       {/each}
     </div>
@@ -105,8 +115,8 @@
 
     <footer>
       {#if slides.length > 1}<span class="count">{index + 1} / {slides.length}</span>{/if}
-      {#if link}
-        <a class="booking" href={link} target="_blank" rel="noopener noreferrer">Open booking</a>
+      {#if link && !slides[index]?.link}
+        <a class="booking" href={link} target="_blank" rel="noopener noreferrer">Open booking ↗</a>
       {/if}
     </footer>
   {:else}
@@ -158,8 +168,20 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .titles {
+    min-width: 0;
+  }
+  .ref {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--color-qr-ink-muted);
+    overflow-wrap: anywhere;
+    user-select: text;
+    -webkit-user-select: text;
+  }
   button,
-  .booking {
+  .booking,
+  .voucher-link {
     min-height: var(--tap-min);
     min-width: var(--tap-min);
     padding: 0 var(--space-4);
@@ -170,7 +192,8 @@
     font-weight: var(--weight-bold);
   }
   button:active,
-  .booking:active {
+  .booking:active,
+  .voucher-link:active {
     background: var(--color-qr-pressed);
   }
   .viewer :focus-visible {
@@ -247,6 +270,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-4);
+    min-height: calc(var(--tap-min) + 2 * var(--space-1));
     padding: var(--space-1) var(--space-4);
   }
   footer:empty {
@@ -256,11 +280,21 @@
     font-size: var(--text-xs);
     color: var(--color-qr-ink-muted);
   }
-  .booking {
+  .booking,
+  .voucher-link {
     display: inline-flex;
     align-items: center;
     text-decoration: none;
     border: 1px solid var(--color-qr-ink-muted);
+  }
+  .link-slot {
+    flex: none;
+    height: calc(var(--tap-min) + var(--space-2));
+  }
+  .voucher-link {
+    margin: var(--space-2) 0 0;
+    border-color: var(--color-qr-ink);
+    border-radius: 999px;
   }
   .message {
     flex: 1;

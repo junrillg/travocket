@@ -2,7 +2,7 @@
   import type { Ticket } from '../lib/types';
   import ProviderTile from './ProviderTile.svelte';
   import { resolveProvider } from '../lib/providers';
-  import { formatDay, formatRange, groupTickets, isValidToday, todayISO } from '../lib/dates';
+  import { formatDay, formatRange, groupTickets, isValidToday, nextBookingId, nowHHMM, todayISO } from '../lib/dates';
 
   let { tickets, loadError, onRetry, onOpen, onAdd, onEdit, onSettings }: {
     tickets: Ticket[];
@@ -17,11 +17,11 @@
   // today is re-read whenever the ticket list is reloaded (App reloads on return and on resume).
   const view = $derived.by(() => {
     const today = todayISO();
-    return { today, ...groupTickets(tickets, today) };
+    return { today, nextId: nextBookingId(tickets, today, nowHHMM()), ...groupTickets(tickets, today) };
   });
 </script>
 
-{#snippet row(t: Ticket, today: string)}
+{#snippet row(t: Ticket, today: string, nextId?: string)}
   {@const provider = resolveProvider(t)}
   <li class="row" class:today={isValidToday(t, today)}>
     <button class="open" onclick={() => onOpen(t.id)}>
@@ -31,6 +31,7 @@
         <span class="meta">
           <span class="provider">{provider.label}</span>
           {#if t.time}<span>{t.time}</span>{/if}
+          {#if t.id === nextId}<span class="next">Next</span>{/if}
           {#if t.endDate}<span>{formatRange(t.startDate, t.endDate)}</span>{/if}
         </span>
         {#if isValidToday(t, today)}<span class="badge">Valid today</span>{/if}
@@ -64,7 +65,7 @@
       <section>
         <h2>{formatDay(group.date, view.today)}</h2>
         <ul>
-          {#each group.tickets as t (t.id)}{@render row(t, view.today)}{/each}
+          {#each group.tickets as t (t.id)}{@render row(t, view.today, view.nextId)}{/each}
         </ul>
       </section>
     {/each}
@@ -73,7 +74,7 @@
       <details class="past">
         <summary>Past ({view.past.length})</summary>
         <ul>
-          {#each view.past as t (t.id)}{@render row(t, view.today)}{/each}
+          {#each view.past as t (t.id)}{@render row(t, view.today, view.nextId)}{/each}
         </ul>
       </details>
     {/if}
@@ -168,6 +169,14 @@
     font-weight: var(--weight-bold);
     border-radius: var(--radius-pill);
     padding: 0 var(--space-3);
+  }
+  .next {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    border-radius: var(--radius-pill);
+    padding: 0 var(--space-2);
   }
   .edit {
     min-width: var(--tap-min);
