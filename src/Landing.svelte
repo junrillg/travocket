@@ -153,8 +153,17 @@
     width: min(100% - 2 * clamp(1.5rem, 5vw, 4rem), 72rem);
     margin-inline: auto;
   }
-  h1, h2, h3 {
+  h2, h3 {
     letter-spacing: -0.03em;
+  }
+  /* Fixed ink ring: the global one uses the themed accent, ~2:1 here on a dark-theme device. */
+  .landing :focus-visible {
+    outline: 3px solid transparent; /* real outline in forced-colors mode */
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+  .privacy :focus-visible {
+    box-shadow: 0 0 0 3px #fff;
   }
   h2 {
     font-size: clamp(2rem, 1rem + 2vw, 3rem);
@@ -237,6 +246,13 @@
   .button:active {
     translate: 0 3px;
     box-shadow: 0 1px 0 -1px var(--ink), 0 4px 10px rgb(11 37 64 / 0.18);
+  }
+  /* Beats the base, :hover and :active shadows and the generic ring while focused. */
+  .landing .button:focus-visible,
+  .landing .button:focus-visible:hover,
+  .landing .button:focus-visible:active {
+    border-radius: 999px;
+    box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--ink);
   }
   .quiet {
     color: var(--ink);
