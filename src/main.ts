@@ -26,7 +26,10 @@ if (!standalone) {
     if (next === current) return
     void unmount(instance)
     current = next
-    instance = await show(next)
+    const mounted = await show(next)
+    // The landing chunk can still be loading when the window crosses back: drop the stale mount.
+    if (current !== next) return void unmount(mounted)
+    instance = mounted
     scrollTo(0, 0)
   }
   matchMedia('(max-width: 768px)').addEventListener('change', reevaluate)
