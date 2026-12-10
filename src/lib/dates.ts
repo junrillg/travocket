@@ -54,6 +54,13 @@ export function formatDay(date: string, today: string): string {
 export const formatRange = (start: string, end: string): string =>
   `${shortDay.format(localDate(start))} – ${shortDay.format(localDate(end))}`;
 
+/** '14:00' -> '14:00 (2PM)', '09:30' -> '09:30 (9:30AM)'. */
+export function formatTime(hhmm: string): string {
+  const [h, m] = hhmm.split(':').map(Number);
+  const h12 = h % 12 || 12;
+  return `${hhmm} (${h12}${m ? `:${pad(m)}` : ''}${h < 12 ? 'AM' : 'PM'})`;
+}
+
 /** Local HH:MM, comparable as a string with Ticket.time. */
 export const nowHHMM = (d: Date = new Date()): string => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatRange, groupTickets, isPast, isValidToday, lastDay, nextBookingId, nowHHMM, todayISO } from './dates';
+import { formatDay, formatRange, formatTime, groupTickets, isPast, isValidToday, lastDay, nextBookingId, nowHHMM, todayISO } from './dates';
 import type { Ticket } from './types';
 
 const t = (id: string, startDate: string, o: Partial<Ticket> = {}): Ticket => ({
@@ -110,5 +110,14 @@ describe('nextBookingId', () => {
     const x = t('x', day, { time: '14:30', createdAt: 2 });
     const y = t('y', day, { time: '14:30', createdAt: 1 });
     expect(nextBookingId([x, y], day, '12:00')).toBe('y');
+  });
+});
+
+describe('formatTime', () => {
+  it('adds the 12-hour time after the 24-hour time', () => {
+    expect(formatTime('14:00')).toBe('14:00 (2PM)');
+    expect(formatTime('09:30')).toBe('09:30 (9:30AM)');
+    expect(formatTime('00:05')).toBe('00:05 (12:05AM)');
+    expect(formatTime('12:00')).toBe('12:00 (12PM)');
   });
 });
