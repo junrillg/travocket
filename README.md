@@ -35,9 +35,11 @@ the QR code, in a date-ordered list on the phone itself.
 |---|---|
 | **Date-ordered list** | Bookings grouped by date, upcoming first. Bookings valid today are highlighted. Past bookings collapse into their own section. |
 | **Full-screen QR** | One tap shows the code as large as it fits, centred on pure white, in light and dark mode. The screen stays awake while it's open, where iOS supports it. |
-| **Several vouchers per booking** | Swipe between vouchers, or tap a voucher's button to jump straight to it. Each voucher can have a label such as "Adult 1" or "Child" (quick-pick labels help), and its own link that opens from the viewer. |
+| **Several vouchers per booking** | Swipe between vouchers, or tap a voucher's button to jump straight to it. Each voucher can have a label such as "Adult" or "Child" (quick-pick labels, editable in Settings), and its own link that opens from the viewer. |
 | **Crop on save** | Pick a screenshot, crop it to the code. Only the crop is stored. |
-| **Booking details** | Title, provider, start date, optional end date and time, optional booking link and note. |
+| **Booking details** | Title, provider, start date, optional end date and time, booking number, booking link and note. Times show 24-hour with the 12-hour time beside them, like 14:00 (2PM). |
+| **Time zones** | A timed booking can carry its own time zone. Before the trip the list shows both times, like `14:00 (2PM) JST · 13:00 (1PM) PHT`; once the phone is in that zone it shows one. |
+| **Calendar reminders** | Add a booking, or every upcoming one, to the iPhone Calendar with alerts: the day before at 20:00 and 2 hours before by default, changeable in Settings > Reminders. The calendar file is made on the phone. |
 | **Provider icons** | Pick a booking platform (original monogram tiles in brand-like colours, no copied logos), a transport type, or your own name with one of ~45 travel icons and a colour. |
 | **Light, dark or system** | Settings > Appearance. The choice stays on the phone; QR codes always show on white. |
 | **Launch splash** | The bear on the app's light or dark ground while it opens from the Home Screen, then a short intro that never blocks a tap and is skipped when Reduce Motion is on. Launch images come from `node scripts/splash.mjs`. |
