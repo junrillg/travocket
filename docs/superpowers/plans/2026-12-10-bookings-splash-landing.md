@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make Travocket generic (Booking > Tickets), give each ticket its own link and quick labels, add a "Next" marker, a launch splash, and a desktop landing page.
+**Goal:** Make Travocket generic (Booking > Vouchers), give each voucher its own link and quick labels, add a "Next" marker, a launch splash, and a desktop landing page.
 
 **Architecture:** Svelte 5 single-page app. New data fields are optional additions to the existing IndexedDB record, so stored data loads unchanged. Pure logic lives in `src/lib/*` with Vitest tests. UI changes stay in the existing components. The landing page is a new component that `src/main.ts` mounts instead of `App` when the window is wide.
 
@@ -12,15 +12,15 @@
 
 ## Phases (each merges to `main` and deploys on its own)
 
-- Phase 1, bookings and tickets: Tasks 1–5
+- Phase 1, bookings and vouchers: Tasks 1–5
 - Phase 2, splash: Task 6
 - Phase 3, desktop landing: Task 7
 
 ## Global Constraints
 
 - Words the user sees:
-  - The entry is a **Booking** and each code is a **Ticket**: "Add booking", "Edit booking", "Delete booking", "Bookings" (list title), "No bookings yet", "Tickets" (form section), "Add ticket" (form button that adds a code), "Clear past bookings", "Delete all bookings", "This booking is no longer on this phone."
-  - The viewer's per-ticket link button reads exactly `Open ticket link ↗`.
+  - The entry is a **Booking** and each code is a **Voucher** (Klook's words): "Add booking", "Edit booking", "Delete booking", "Bookings" (list title), "No bookings yet", "Vouchers" (form section), "Add voucher" (form button that adds a code), "Clear past bookings", "Delete all bookings", "This booking is no longer on this phone."
+  - The viewer's per-voucher link button reads exactly `Open voucher link ↗`.
 - Storage compatibility:
   - Keep the IndexedDB name `travocket`, the store `tickets` and the record shape.
   - New fields are optional: `Code.link?: string` and `Ticket.ref?: string`.
@@ -43,7 +43,7 @@
 
 ## Review Focus
 
-1. **A ticket link that is not http or https,** e.g. `klook://…` or `javascript:`. The form should reject it with a clear message naming the ticket, and the viewer should never render it.
+1. **A voucher link that is not http or https,** e.g. `klook://…` or `javascript:`. The form should reject it with a clear message naming the voucher, and the viewer should never render it.
 2. **A booking with old records** that have no `link`, `ref` or labels. It should open, edit and save without errors, and nothing new should show.
 3. **A multi-day booking that started yesterday and has a time today.** It should be able to get the "Next" marker even though it is listed under its start date.
 4. **A corrupt or hand-edited `travocket-labels` value in localStorage** (non-JSON, non-array, or huge). The app should fall back to the defaults and not crash.
@@ -62,17 +62,17 @@
 - Produces:
   - `interface Code { id: string; label?: string; link?: string; image: Blob }`
   - `Ticket.ref?: string` (booking number)
-  - `validateTicket` also returns `Ticket ${i + 1} link must start with http:// or https://` for each code whose `link` fails `safeLink` (1-based index).
+  - `validateTicket` also returns `Voucher ${i + 1} link must start with http:// or https://` for each code whose `link` fails `safeLink` (1-based index).
 
 - [ ] **Step 1: Write failing tests**
-  - In `ticket.test.ts`, test `rejects a non-http ticket link, naming the ticket`. Use a ticket with codes `[{link:'https://ok.example'}, {link:'klook://x'}]`. `validateTicket` should contain `'Ticket 2 link must start with http:// or https://'` and no message for ticket 1.
+  - In `ticket.test.ts`, test `rejects a non-http ticket link, naming the voucher`. Use a ticket with codes `[{link:'https://ok.example'}, {link:'klook://x'}]`. `validateTicket` should contain `'Voucher 2 link must start with http:// or https://'` and no message for ticket 1.
   - In `ticket.test.ts`, test `accepts codes without links and a booking number`. Validation should return `[]`.
   - In `storage.test.ts`, test `round-trips code link and booking ref`. Save a ticket with `ref: 'KL-123'` and `codes[0].link`, and `getTicket` should return both unchanged.
   - In `storage.test.ts`, test `loads a record saved without link/ref`. It should load with `ref` and `link` undefined.
 - [ ] **Step 2: Run** `npm test -- src/lib/ticket.test.ts src/lib/storage.test.ts`. Expected: the new tests FAIL.
 - [ ] **Step 3: Implement.** Add the type fields and the validation message. Check that storage passes the `link` field through `image` conversion (read `storage.ts`, where codes are mapped to `{buf,type}`). Keep `link` on each mapped code.
 - [ ] **Step 4: Run** the same command. Expected: PASS.
-- [ ] **Step 5: Commit** with `feat: ticket links and booking number in the data model`.
+- [ ] **Step 5: Commit** with `feat: voucher links and booking number in the data model`.
 
 ### Task 2: Quick labels store and "Next" logic
 
@@ -104,7 +104,7 @@
 - [ ] **Step 4: Run** the same command. Expected: PASS.
 - [ ] **Step 5: Commit** with `feat: quick labels store and next booking logic`.
 
-### Task 3: Booking/Ticket wording across the app
+### Task 3: Booking/Voucher wording across the app
 
 **Files:**
 - Modify: `src/components/TicketList.svelte`, `TicketForm.svelte`, `QrViewer.svelte`, `Settings.svelte`, `README.md`, `PRODUCT.md`
@@ -112,19 +112,19 @@
 **Interfaces:**
 - Consumes: none.
 - Produces: the copy in Global Constraints. In the viewer:
-  - The picker `aria-label` is `"Tickets"`.
-  - A label-less chip reads `Ticket ${i + 1}`.
+  - The picker `aria-label` is `"Vouchers"`.
+  - A label-less chip reads `Voucher ${i + 1}`.
   - The missing state reads `This booking is no longer on this phone.`
 
-- [ ] **Step 1: Update** every visible string and aria label that names the entry to "booking", and each code to "ticket". Examples:
+- [ ] **Step 1: Update** every visible string and aria label that names the entry to "booking", and each code to "voucher". Examples:
   - List: the title becomes "Bookings", the empty state "No bookings yet", the error "Could not load your bookings.", and the button "Add booking".
-  - Form: the heading becomes "Add booking"/"Edit booking", "Delete booking", and the section "Tickets" with "Add ticket". Per-code aria labels change from "code N" to "ticket N", and the error "Add at least one ticket" (also update `validateTicket`'s message and its test).
+  - Form: the heading becomes "Add booking"/"Edit booking", "Delete booking", and the section "Vouchers" with "Add voucher". Per-code aria labels change from "code N" to "voucher N", and the error "Add at least one voucher" (also update `validateTicket`'s message and its test).
   - Settings: the section "Bookings", "Clear past bookings" and "Delete all bookings". The confirm and status strings change the same way, and "QR codes always show on white" stays.
-  - README and PRODUCT: the same words, and the feature table describes per-ticket links and quick labels.
+  - README and PRODUCT: the same words, and the feature table describes per-voucher links and quick labels.
 - [ ] **Step 2: Run** `npm run check && npm test`. Expected: 0 errors, all tests pass, with test expectations updated where they assert old copy.
-- [ ] **Step 3: Commit** with `feat: call entries bookings and codes tickets`.
+- [ ] **Step 3: Commit** with `feat: call entries bookings and codes vouchers`.
 
-### Task 4: Form — ticket link, quick labels, booking number
+### Task 4: Form — voucher link, quick labels, booking number
 
 **Files:**
 - Modify: `src/components/TicketForm.svelte`, `src/components/Settings.svelte`
@@ -137,7 +137,7 @@
   - `CodeRow` gains `link: string`.
   - The saved code includes `link: opt(r.link)`, and the saved ticket includes `ref: opt(ref)`.
 
-- [ ] **Step 1: Ticket rows.** Under each row's label input, add an `<input type="url" inputmode="url" placeholder="Ticket link (optional)" aria-label="Link for ticket N">`.
+- [ ] **Step 1: Voucher rows.** Under each row's label input, add an `<input type="url" inputmode="url" placeholder="Voucher link (optional)" aria-label="Link for voucher N">`.
 - [ ] **Step 2: Quick label chips.**
   - Below each label input, show one button per `loadLabels()` entry, plus the row's current label.
   - Tapping a button fills that row's label.
@@ -153,8 +153,8 @@
   - Add a "Reset" button that restores `DEFAULT_LABELS`.
 - [ ] **Step 5: Verify.**
   - Run `npm run check && npm test`. Expected: green.
-  - In a headless or browser check, add a booking with 2 tickets, label one with the Papa chip, give one a link, set a booking number, save, edit again, and confirm everything persisted.
-- [ ] **Step 6: Commit** with `feat: per-ticket links, quick labels and booking number in the form`.
+  - In a headless or browser check, add a booking with 2 vouchers, label one with the Papa chip, give one a link, set a booking number, save, edit again, and confirm everything persisted.
+- [ ] **Step 6: Commit** with `feat: per-voucher links, quick labels and booking number in the form`.
 
 ### Task 5: Viewer link button, booking number, "Next" marker
 
@@ -169,7 +169,7 @@
 
 - [ ] **Step 1: Viewer.**
   - `Slide` gains `link?: string` (= `safeLink(c.link)`).
-  - Under the figcaption label of each slide, when `link` is set, render a separate `<a class="ticket-link" href={link} target="_blank" rel="noopener noreferrer">Open ticket link ↗</a>`. Style it as an outlined pill in `--color-qr-ink`, at least `--tap-min` tall. It is never part of the label element.
+  - Under the figcaption label of each slide, when `link` is set, render a separate `<a class="voucher-link" href={link} target="_blank" rel="noopener noreferrer">Open voucher link ↗</a>`. Style it as an outlined pill in `--color-qr-ink`, at least `--tap-min` tall. It is never part of the label element.
   - The footer "Open booking" link shows only when the **current** slide has no `link`. Rename its text to "Open booking ↗".
   - If `ticket.ref` is set, show it in the header under the title as small selectable text, prefixed "Booking no.".
 - [ ] **Step 2: List "Next".**
@@ -178,13 +178,13 @@
 - [ ] **Step 3: Verify.**
   - Run `npm run check && npm test`.
   - Then run a headless check on `vite preview`, seeding IndexedDB `travocket`/`tickets` with made-up data:
-    - The ticket with a link shows the button. The one without a link shows "Open booking ↗" (the booking has a link) and no ticket button.
+    - The voucher with a link shows the button. The one without a link shows "Open booking ↗" (the booking has a link) and no voucher button.
     - The booking number is shown.
     - A booking today at a future time shows `Next`.
   - Screenshot the viewer and the list and Read them.
-- [ ] **Step 4: Commit** with `feat: open ticket link button, booking number and next marker`.
+- [ ] **Step 4: Commit** with `feat: open voucher link button, booking number and next marker`.
 - [ ] **Step 5: Phase 1 ships.**
-  - The controller retakes the README screenshots. The QR shot shows the label plus the "Open ticket link ↗" button.
+  - The controller retakes the README screenshots. The QR shot shows the label plus the "Open voucher link ↗" button.
   - Merge to `main`, push, and verify `https://travocket.pages.dev` serves the new build.
 
 ### Task 6: Splash — iOS launch images and intro
@@ -242,9 +242,9 @@
   - `scripts/landing-qr.mjs` uses the `qrcode` package as a devDependency (`npm i -D qrcode`) to write `public/landing-qr.svg` for `https://travocket.pages.dev`, dark modules `#0b2540` on white.
   - Commit the SVG. There is no runtime QR library.
 - [ ] **Step 4: Landing.svelte**, designed through `/impeccable` and DESIGN.md. Persuade mode, light ground `#f2f9fe`, ink `#0b2540`, CTA in `--color-accent`. Sections, top to bottom:
-  1. **Hero.** The bear mark, "Travocket", and the tagline "Every booking's QR tickets, offline on your iPhone." On the right is a phone frame (an original SVG) holding `assets/screenshot-list.png`. Import it via Vite so it is fingerprinted and precached.
-  2. **How it works.** Three steps with original SVG illustrations: Screenshot your ticket, Crop to the QR, Show it at the gate.
-  3. **One booking, the whole family.** A second phone frame with the QR viewer screenshot, plus copy about per-person tickets, labels and per-ticket links.
+  1. **Hero.** The bear mark, "Travocket", and the tagline "Every booking's vouchers, offline on your iPhone." On the right is a phone frame (an original SVG) holding `assets/screenshot-list.png`. Import it via Vite so it is fingerprinted and precached.
+  2. **How it works.** Three steps with original SVG illustrations: Screenshot your voucher, Crop to the QR, Show it at the gate.
+  3. **One booking, the whole family.** A second phone frame with the QR viewer screenshot, plus copy about per-person vouchers, labels and per-voucher links.
   4. **Privacy.** "Everything stays on your phone. No account, no upload, no tracking." with a small lock illustration.
   5. **Get it on your iPhone.** `public/landing-qr.svg`, plus the steps "Open in Safari → Share → Add to Home Screen". The note "Made for iPhone. Narrow this window to try the app here."
   6. **Footer.** A GitHub link (`https://github.com/junrillg/travocket`) and the MIT licence.

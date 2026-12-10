@@ -161,3 +161,12 @@ itself on a desktop, and launching the app should feel finished.
   - "Pass" is too broad.
 
 This confirms Booking + Ticket.
+
+## Naming update (owner, 2026-12-10)
+
+Follow Klook's wording throughout: the list and each entry are **Bookings**, and each per-person code
+inside a booking is a **Voucher**. This replaces "Ticket" everywhere in this design:
+- "Add voucher" and "N vouchers".
+- "Open voucher link ↗".
+- Picker chips read "Voucher N" when a voucher has no label.
+- The tagline becomes "Every booking's vouchers, offline on your iPhone."
