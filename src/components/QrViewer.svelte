@@ -113,12 +113,14 @@
       </nav>
     {/if}
 
-    <footer>
-      {#if slides.length > 1}<span class="count">{index + 1} / {slides.length}</span>{/if}
-      {#if link && !slides[index]?.link}
-        <a class="booking" href={link} target="_blank" rel="noopener noreferrer">Open booking ↗</a>
-      {/if}
-    </footer>
+    {#if slides.length > 1 || link}
+      <footer>
+        {#if slides.length > 1}<span class="count">{index + 1} / {slides.length}</span>{/if}
+        {#if link && !slides[index]?.link}
+          <a class="booking" href={link} target="_blank" rel="noopener noreferrer">Open booking ↗</a>
+        {/if}
+      </footer>
+    {/if}
   {:else}
     <p class="message" role={status === 'loading' ? undefined : 'alert'}>
       {#if status === 'missing'}This booking is no longer on this phone.
@@ -272,9 +274,6 @@
     gap: var(--space-4);
     min-height: calc(var(--tap-min) + 2 * var(--space-1));
     padding: var(--space-1) var(--space-4);
-  }
-  footer:empty {
-    display: none;
   }
   .count {
     font-size: var(--text-xs);

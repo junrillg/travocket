@@ -21,7 +21,8 @@
   let labelText = $state(loadLabels().join('\n'));
   let labelStatus = $state('');
   function saveQuickLabels() {
-    labelText = saveLabels(labelText.split('\n')).join('\n');
+    saveLabels(labelText.split('\n'));
+    labelText = loadLabels().join('\n'); // a blank save shows the defaults that will be used
     labelStatus = 'Labels saved';
   }
   function resetQuickLabels() {

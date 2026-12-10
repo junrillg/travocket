@@ -15,11 +15,11 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-list.png" width="240" alt="Bookings list in the sky-blue light theme, grouped by date, with two bookings highlighted as valid today and a coloured provider tile on each">
+  <img src="assets/screenshot-list.png" width="240" alt="Bookings list in the light theme, grouped by day: two bookings valid today, one marked Next, then tomorrow and later dates, each with a coloured provider tile">
   &nbsp;
   <img src="assets/screenshot-list-dark.png" width="240" alt="The same bookings list in the dark theme, with a light sky-blue accent">
   &nbsp;
-  <img src="assets/screenshot-qr.png" width="240" alt="Full-screen QR code on white with the provider tile in the header, labelled Adult 1, with Adult 1 and Child voucher buttons below and a 1 / 2 counter">
+  <img src="assets/screenshot-qr.png" width="240" alt="Full-screen voucher QR code on white, with the booking title and Booking no. KL-48213 in the header, the voucher labelled Papa, an Open voucher link button, Papa and Mama voucher chips and a 1 / 2 counter">
 </p>
 <p align="center"><sub>The list in light and dark, and the QR viewer, running the production build with made-up bookings.</sub></p>
 
