@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 210" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Privacy: a chunky padlock (original artwork), drawn to sit on the ink band. -->
+  <path d="M62 96V70a38 38 0 0 1 76 0v26" stroke="#FFFFFF" stroke-width="18"/>
+  <rect x="28" y="90" width="144" height="104" rx="28" fill="#8FD3F4" stroke="#FFFFFF" stroke-width="7"/>
+  <circle cx="100" cy="134" r="14" fill="#0B2540"/>
+  <path d="M100 140V164" stroke="#0B2540" stroke-width="14"/>
+  <path d="M178 26l6 13 13 6-13 6-6 13-6-13-13-6 13-6z" fill="#FFC857"/>
+  <path d="M20 40l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#FFC857"/>
+</svg>

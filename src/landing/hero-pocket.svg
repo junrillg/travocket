@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 660" stroke="#0B2540" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <!-- The pocket the phone and vouchers sit in (original artwork, after the bear's backpack). -->
+  <path d="M40 432Q280 404 520 432L506 600Q500 648 452 652H108Q60 648 54 600Z" fill="#0369A1"/>
+  <path d="M66 460Q280 436 494 460" fill="none" stroke="#8FD3F4" stroke-width="5" stroke-dasharray="1 14"/>
+  <path d="M80 620H480" fill="none" stroke="#8FD3F4" stroke-width="5" stroke-dasharray="1 14"/>
+  <!-- flap tab with a buckle -->
+  <path d="M232 420Q280 414 328 420V500Q328 520 308 520H252Q232 520 232 500Z" fill="#0369A1"/>
+  <rect x="258" y="482" width="44" height="30" rx="8" fill="#FFC857"/>
+  <circle cx="74" cy="446" r="7" fill="#FFC857" stroke-width="5"/>
+  <circle cx="486" cy="446" r="7" fill="#FFC857" stroke-width="5"/>
+</svg>

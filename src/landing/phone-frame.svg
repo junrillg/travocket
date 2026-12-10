@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 890">
+  <!-- Original phone frame for the landing page. The screen is a transparent hole: the screenshot sits under it. -->
+  <defs>
+    <mask id="screen">
+      <rect width="440" height="890" fill="#fff"/>
+      <rect x="25" y="23" width="390" height="844" rx="54" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="#0B2540">
+    <rect x="0" y="176" width="10" height="44" rx="4"/>
+    <rect x="0" y="244" width="10" height="76" rx="4"/>
+    <rect x="0" y="336" width="10" height="76" rx="4"/>
+    <rect x="430" y="270" width="10" height="120" rx="4"/>
+  </g>
+  <rect x="6" y="0" width="428" height="890" rx="74" fill="#0B2540" mask="url(#screen)"/>
+  <rect x="11" y="5" width="418" height="880" rx="70" fill="none" stroke="#0369A1" stroke-width="3" mask="url(#screen)"/>
+</svg>

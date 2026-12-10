@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 660" fill="none" stroke="#0B2540" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Two vouchers poking out of the pocket behind the phone (original artwork). -->
+  <g transform="translate(18 300) rotate(-16 100 60)">
+    <path d="M18 0H182A18 18 0 0 1 200 18V44A16 16 0 0 0 200 76V102A18 18 0 0 1 182 120H18A18 18 0 0 1 0 102V76A16 16 0 0 0 0 44V18A18 18 0 0 1 18 0Z" fill="#FFC857"/>
+    <path d="M140 16V104" stroke-dasharray="2 13" stroke-width="6"/>
+    <g transform="translate(36 28)"><rect x="3" y="3" width="18" height="18" rx="3" fill="none"/><rect x="43" y="3" width="18" height="18" rx="3" fill="none"/><rect x="3" y="43" width="18" height="18" rx="3" fill="none"/><g stroke="none" fill="#0B2540"><rect x="9" y="9" width="6" height="6"/><rect x="49" y="9" width="6" height="6"/><rect x="9" y="49" width="6" height="6"/><rect x="29" y="4" width="7" height="7"/><rect x="29" y="18" width="7" height="7"/><rect x="29" y="31" width="7" height="7"/><rect x="43" y="31" width="7" height="7"/><rect x="54" y="31" width="7" height="7"/><rect x="5" y="31" width="7" height="7"/><rect x="16" y="31" width="7" height="7"/><rect x="40" y="44" width="7" height="7"/><rect x="54" y="47" width="7" height="7"/><rect x="29" y="54" width="7" height="7"/><rect x="45" y="56" width="7" height="7"/></g></g>
+  </g>
+  <g transform="translate(345 250) rotate(14 100 60)">
+    <path d="M18 0H182A18 18 0 0 1 200 18V44A16 16 0 0 0 200 76V102A18 18 0 0 1 182 120H18A18 18 0 0 1 0 102V76A16 16 0 0 0 0 44V18A18 18 0 0 1 18 0Z" fill="#FFFFFF"/>
+    <path d="M140 16V104" stroke-dasharray="2 13" stroke-width="6"/>
+    <g transform="translate(36 28)"><rect x="3" y="3" width="18" height="18" rx="3" fill="none"/><rect x="43" y="3" width="18" height="18" rx="3" fill="none"/><rect x="3" y="43" width="18" height="18" rx="3" fill="none"/><g stroke="none" fill="#0B2540"><rect x="9" y="9" width="6" height="6"/><rect x="49" y="9" width="6" height="6"/><rect x="9" y="49" width="6" height="6"/><rect x="29" y="4" width="7" height="7"/><rect x="29" y="18" width="7" height="7"/><rect x="29" y="31" width="7" height="7"/><rect x="43" y="31" width="7" height="7"/><rect x="54" y="31" width="7" height="7"/><rect x="5" y="31" width="7" height="7"/><rect x="16" y="31" width="7" height="7"/><rect x="40" y="44" width="7" height="7"/><rect x="54" y="47" width="7" height="7"/><rect x="29" y="54" width="7" height="7"/><rect x="45" y="56" width="7" height="7"/></g></g>
+  </g>
+  <g transform="translate(380 140) rotate(26 100 60) scale(0.8)">
+    <path d="M18 0H182A18 18 0 0 1 200 18V44A16 16 0 0 0 200 76V102A18 18 0 0 1 182 120H18A18 18 0 0 1 0 102V76A16 16 0 0 0 0 44V18A18 18 0 0 1 18 0Z" fill="#FFC857"/>
+    <path d="M140 16V104" stroke-dasharray="2 13" stroke-width="7"/>
+    <g transform="translate(36 28)"><rect x="3" y="3" width="18" height="18" rx="3" fill="none"/><rect x="43" y="3" width="18" height="18" rx="3" fill="none"/><rect x="3" y="43" width="18" height="18" rx="3" fill="none"/><g stroke="none" fill="#0B2540"><rect x="9" y="9" width="6" height="6"/><rect x="49" y="9" width="6" height="6"/><rect x="9" y="49" width="6" height="6"/><rect x="29" y="4" width="7" height="7"/><rect x="29" y="18" width="7" height="7"/><rect x="29" y="31" width="7" height="7"/><rect x="43" y="31" width="7" height="7"/><rect x="54" y="31" width="7" height="7"/><rect x="5" y="31" width="7" height="7"/><rect x="16" y="31" width="7" height="7"/><rect x="40" y="44" width="7" height="7"/><rect x="54" y="47" width="7" height="7"/><rect x="29" y="54" width="7" height="7"/><rect x="45" y="56" width="7" height="7"/></g></g>
+  </g>
+  <!-- sparkles -->
+  <g fill="#FFFFFF" stroke-width="6">
+    <path d="M70 170l9 20 20 9-20 9-9 20-9-20-20-9 20-9z"/>
+    <path d="M520 470l6 13 13 6-13 6-6 13-6-13-13-6 13-6z"/>
+  </g>
+</svg>

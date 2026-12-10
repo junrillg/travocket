@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" fill="none" stroke="#0B2540" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Step 1: screenshot the voucher in the provider's app (original artwork). -->
+  <g stroke="#0369A1" stroke-width="8">
+    <path d="M44 34V14H64M196 34V14H176M44 176V196H64M196 176V196H176"/>
+  </g>
+  <g transform="rotate(-6 120 105)">
+    <rect x="70" y="22" width="100" height="168" rx="20" fill="#FFFFFF"/>
+    <path d="M106 38H134" stroke-width="7"/>
+    <g transform="translate(78 78) scale(0.42)" stroke-width="12">
+      <path d="M18 0H182A18 18 0 0 1 200 18V44A16 16 0 0 0 200 76V102A18 18 0 0 1 182 120H18A18 18 0 0 1 0 102V76A16 16 0 0 0 0 44V18A18 18 0 0 1 18 0Z" fill="#FFC857"/>
+      <g transform="translate(36 28)" stroke-width="10"><rect x="3" y="3" width="18" height="18" rx="3" fill="none"/><rect x="43" y="3" width="18" height="18" rx="3" fill="none"/><rect x="3" y="43" width="18" height="18" rx="3" fill="none"/><g stroke="none" fill="#0B2540"><rect x="9" y="9" width="6" height="6"/><rect x="49" y="9" width="6" height="6"/><rect x="9" y="49" width="6" height="6"/><rect x="29" y="4" width="7" height="7"/><rect x="29" y="18" width="7" height="7"/><rect x="29" y="31" width="7" height="7"/><rect x="43" y="31" width="7" height="7"/><rect x="54" y="31" width="7" height="7"/><rect x="5" y="31" width="7" height="7"/><rect x="16" y="31" width="7" height="7"/><rect x="40" y="44" width="7" height="7"/><rect x="54" y="47" width="7" height="7"/><rect x="29" y="54" width="7" height="7"/><rect x="45" y="56" width="7" height="7"/></g></g>
+    </g>
+    <path d="M86 150H154M86 168H130" stroke="#8FD3F4" stroke-width="8"/>
+  </g>
+  <path d="M206 58l6 13 13 6-13 6-6 13-6-13-13-6 13-6z" fill="#FFC857" stroke-width="5"/>
+</svg>
