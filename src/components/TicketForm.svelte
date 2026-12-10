@@ -9,13 +9,15 @@
     findPreset, glyphOn, resolveProvider,
   } from '../lib/providers';
   import { deleteTicket, getTicket, saveTicket } from '../lib/storage';
+  import { loadLabels } from '../lib/labels';
   import { newId, validateTicket } from '../lib/ticket';
   import { loadImage } from '../lib/image';
   import type { Ticket } from '../lib/types';
 
   let { id, onDone }: { id?: string; onDone: () => void } = $props();
 
-  interface CodeRow { id: string; label: string; image: Blob; url: string }
+  interface CodeRow { id: string; label: string; link: string; image: Blob; url: string }
+  const quickLabels = loadLabels();
 
   // The form only reads `id` once: App re-mounts it per screen.
   // svelte-ignore state_referenced_locally
@@ -38,6 +40,7 @@
   let endDate = $state('');
   let time = $state('');
   let link = $state('');
+  let ref = $state('');
   let note = $state('');
   let rows = $state<CodeRow[]>([]);
 
@@ -49,7 +52,7 @@
   let fileInput = $state<HTMLInputElement>();
 
   const toRow = (image: Blob, label = ''): CodeRow => ({
-    id: newId(), label, image, url: URL.createObjectURL(image),
+    id: newId(), label, link: '', image, url: URL.createObjectURL(image),
   });
 
   onMount(async () => {
@@ -78,8 +81,9 @@
       endDate = t.endDate ?? '';
       time = t.time ?? '';
       link = t.link ?? '';
+      ref = t.ref ?? '';
       note = t.note ?? '';
-      rows = t.codes.map((c) => ({ id: c.id, label: c.label ?? '', image: c.image, url: URL.createObjectURL(c.image) }));
+      rows = t.codes.map((c) => ({ id: c.id, label: c.label ?? '', link: c.link ?? '', image: c.image, url: URL.createObjectURL(c.image) }));
     } else {
       notFound = true;
     }
@@ -136,9 +140,10 @@
       startDate,
       endDate: opt(endDate),
       time: opt(time),
+      ref: opt(ref),
       link: opt(link),
       note: opt(note),
-      codes: rows.map((r) => ({ id: r.id, label: opt(r.label), image: r.image })),
+      codes: rows.map((r) => ({ id: r.id, label: opt(r.label), link: opt(r.link), image: r.image })),
       createdAt,
     };
     errors = validateTicket(ticket);
@@ -249,6 +254,11 @@
         {/if}
       </fieldset>
 
+      <label class="field">
+        <span>Booking number (optional)</span>
+        <input type="text" bind:value={ref} autocomplete="off" autocapitalize="characters" spellcheck="false" />
+      </label>
+
       <div class="pair">
         <label class="field">
           <span>Date</span>
@@ -284,6 +294,12 @@
                 <img src={r.url} alt={`Voucher ${i + 1}`} />
                 <div class="code-side">
                   <input type="text" bind:value={r.label} placeholder="Label (optional)" aria-label={`Label for voucher ${i + 1}`} />
+                  <div class="chips" role="group" aria-label={`Quick labels for voucher ${i + 1}`}>
+                    {#each quickLabels as q (q)}
+                      <button type="button" class="chip" aria-pressed={r.label.trim() === q} onclick={() => (r.label = q)}>{q}</button>
+                    {/each}
+                  </div>
+                  <input type="url" inputmode="url" bind:value={r.link} placeholder="Voucher link (optional)" aria-label={`Link for voucher ${i + 1}`} autocomplete="off" autocapitalize="off" />
                   <div class="code-actions">
                     <button type="button" aria-label={`Move voucher ${i + 1} up`} disabled={i === 0} onclick={() => swap(i, i - 1)}>Up</button>
                     <button type="button" aria-label={`Move voucher ${i + 1} down`} disabled={i === rows.length - 1} onclick={() => swap(i, i + 1)}>Down</button>
@@ -563,6 +579,31 @@
     min-width: 0;
     display: grid;
     gap: var(--space-2);
+  }
+  .chips {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+  }
+  .chip {
+    flex: none;
+    min-height: var(--tap-min);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: none;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+  .chip:active {
+    background: var(--color-pressed);
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-weight: var(--weight-bold);
   }
   .code-actions {
     display: flex;

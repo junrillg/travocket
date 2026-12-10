@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { deleteAll, deletePast } from '../lib/storage';
+  import { DEFAULT_LABELS, loadLabels, saveLabels } from '../lib/labels';
   import { todayISO } from '../lib/dates';
   import type { ThemeChoice } from '../theme';
 
@@ -16,6 +17,17 @@
     theme = choice;
     window.travocketTheme?.set(choice);
   };
+
+  let labelText = $state(loadLabels().join('\n'));
+  let labelStatus = $state('');
+  function saveQuickLabels() {
+    labelText = saveLabels(labelText.split('\n')).join('\n');
+    labelStatus = 'Labels saved';
+  }
+  function resetQuickLabels() {
+    labelText = saveLabels(DEFAULT_LABELS).join('\n');
+    labelStatus = 'Labels saved';
+  }
 
   let used = $state<string>();
   let persisted = $state<boolean>();
@@ -98,6 +110,15 @@
   </section>
 
   <section>
+    <h2 id="quick-labels">Quick labels</h2>
+    <textarea rows="5" bind:value={labelText} oninput={() => (labelStatus = '')} aria-labelledby="quick-labels"></textarea>
+    <p class="muted">One label per line. They appear as quick picks on each voucher.</p>
+    <button class="secondary" onclick={saveQuickLabels}>Save labels</button>
+    <button class="secondary" onclick={resetQuickLabels}>Reset</button>
+    {#if labelStatus}<p class="notice" role="status">{labelStatus}</p>{/if}
+  </section>
+
+  <section>
     <h2>Storage</h2>
     {#if used}<p>{used}</p>{/if}
     {#if persisted}
@@ -149,6 +170,16 @@
     color: var(--color-danger);
     border-radius: var(--radius-md);
     font-weight: var(--weight-medium);
+  }
+  textarea {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    resize: vertical;
+    appearance: none;
+    -webkit-appearance: none;
   }
   button {
     border: 0;
