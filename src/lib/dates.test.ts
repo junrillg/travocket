@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatRange, groupTickets, isPast, isValidToday, lastDay, todayISO } from './dates';
+import { formatDay, formatRange, groupTickets, isPast, isValidToday, lastDay, nextBookingId, nowHHMM, todayISO } from './dates';
 import type { Ticket } from './types';
 
 const t = (id: string, startDate: string, o: Partial<Ticket> = {}): Ticket => ({
@@ -77,5 +77,38 @@ describe('formatRange', () => {
   it('joins short dates with an en dash', () => {
     const s = formatRange('2026-12-08', '2026-12-12');
     expect(s).toMatch(/Dec.*8.*–.*Dec.*12/);
+  });
+});
+
+describe('nowHHMM', () => {
+  it('is local, zero-padded', () => {
+    expect(nowHHMM(new Date(2026, 11, 10, 9, 5))).toBe('09:05');
+  });
+});
+
+describe('nextBookingId', () => {
+  const day = '2026-12-10';
+  const a = t('a', day, { time: '10:00' });
+  const b = t('b', day, { time: '14:30' });
+  it('picks the earliest booking at or after now', () => {
+    expect(nextBookingId([a, b], day, '12:00')).toBe('b');
+    expect(nextBookingId([b, a], day, '09:00')).toBe('a');
+  });
+  it('is undefined once all have passed', () => {
+    expect(nextBookingId([a, b], day, '15:00')).toBeUndefined();
+  });
+  it('includes a multi-day booking that started yesterday', () => {
+    const m = t('m', '2026-12-09', { endDate: '2026-12-11', time: '13:00' });
+    expect(nextBookingId([a, m], day, '12:00')).toBe('m');
+  });
+  it('ignores untimed and not-valid-today bookings', () => {
+    expect(nextBookingId([t('n', day)], day, '00:00')).toBeUndefined();
+    expect(nextBookingId([t('f', '2026-12-11', { time: '18:00' })], day, '00:00')).toBeUndefined();
+  });
+  it('equal time counts; createdAt breaks ties', () => {
+    expect(nextBookingId([b], day, '14:30')).toBe('b');
+    const x = t('x', day, { time: '14:30', createdAt: 2 });
+    const y = t('y', day, { time: '14:30', createdAt: 1 });
+    expect(nextBookingId([x, y], day, '12:00')).toBe('y');
   });
 });

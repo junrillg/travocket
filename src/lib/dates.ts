@@ -53,3 +53,13 @@ export function formatDay(date: string, today: string): string {
 /** "Dec 8 – Dec 12". */
 export const formatRange = (start: string, end: string): string =>
   `${shortDay.format(localDate(start))} – ${shortDay.format(localDate(end))}`;
+
+/** Local HH:MM, comparable as a string with Ticket.time. */
+export const nowHHMM = (d: Date = new Date()): string => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+/** Earliest timed booking valid today that has not started before `now` (untimed are ignored). */
+export function nextBookingId(tickets: Ticket[], today: string, now: string): string | undefined {
+  return tickets
+    .filter((t) => t.time && t.time >= now && isValidToday(t, today))
+    .sort(byTime)[0]?.id;
+}
