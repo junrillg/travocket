@@ -24,5 +24,8 @@ export function validateTicket(t: Ticket): string[] {
   if (t.startDate && t.endDate && t.endDate < t.startDate) errors.push('End date is before the start date');
   if (t.codes.length === 0) errors.push('Add at least one code');
   if (t.link && !safeLink(t.link)) errors.push('Booking link must start with http:// or https://');
+  t.codes.forEach((c, i) => {
+    if (c.link && !safeLink(c.link)) errors.push(`Voucher ${i + 1} link must start with http:// or https://`);
+  });
   return errors;
 }

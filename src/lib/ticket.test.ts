@@ -34,6 +34,15 @@ describe('validateTicket', () => {
     ]));
   it('accepts https link', () => expect(validateTicket(valid({ link: 'https://example.com/b/123' }))).toEqual([]));
   it('accepts empty link', () => expect(validateTicket(valid({ link: '' }))).toEqual([]));
+  it('rejects a non-http ticket link, naming the voucher', () => {
+    const codes = [
+      { id: 'c1', link: 'https://ok.example', image: new Blob(['x']) },
+      { id: 'c2', link: 'klook://x', image: new Blob(['x']) },
+    ];
+    expect(validateTicket(valid({ codes }))).toEqual(['Voucher 2 link must start with http:// or https://']);
+  });
+  it('accepts codes without links and a booking number', () =>
+    expect(validateTicket(valid({ ref: 'KL-123' }))).toEqual([]));
   it('returns all messages in field order', () =>
     expect(validateTicket(valid({ title: '', provider: '', startDate: '', codes: [], link: 'nope' }))).toEqual([
       'Add a title', 'Add a provider', 'Pick a date', 'Add at least one code',

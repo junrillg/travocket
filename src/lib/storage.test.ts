@@ -34,6 +34,23 @@ describe('storage', () => {
     expect(got!.codes[0].image.size).toBe(10);
   });
 
+  it('round-trips code link and booking ref', async () => {
+    const t = make('a', '2026-12-10');
+    t.ref = 'KL-123';
+    t.codes[0].link = 'https://example.com/v/1';
+    await saveTicket(t);
+    const got = await getTicket('a');
+    expect(got!.ref).toBe('KL-123');
+    expect(got!.codes[0].link).toBe('https://example.com/v/1');
+  });
+
+  it('loads a record saved without link/ref', async () => {
+    await saveTicket(make('a', '2026-12-10'));
+    const got = await getTicket('a');
+    expect(got!.ref).toBeUndefined();
+    expect(got!.codes[0].link).toBeUndefined();
+  });
+
   it('recovers from a lost connection by retrying on a fresh store', async () => {
     await saveTicket(make('a', '2026-12-10'));
     const broken = (() => Promise.reject(new Error('Connection to Indexed Database server lost'))) as never;
