@@ -44,7 +44,7 @@ the QR code, in a date-ordered list on the phone itself.
 | **Provider icons** | Pick a booking platform (original monogram tiles in brand-like colours, no copied logos), a transport type, or your own name with one of ~45 travel icons and a colour. |
 | **Light, dark or system** | Settings > Appearance. The choice stays on the phone; QR codes always show on white. |
 | **Launch splash** | The bear on the app's light or dark ground while it opens from the Home Screen, then a short intro that never blocks a tap and is skipped when Reduce Motion is on. Launch images come from `node scripts/splash.mjs`. |
-| **Free the space** | Settings has "Clear past bookings from all trips" and "Delete all bookings from all trips". After a storage upgrade, "Remove old copy" frees the space the pre-upgrade copy uses. |
+| **Free the space** | Settings has "Clear past bookings from all trips" and "Delete all bookings from all trips". |
 
 It's built for iOS Safari and the Home Screen only. There are no accounts, no sync and no backend.
 
@@ -81,7 +81,7 @@ stored in the `travocket-v2` IndexedDB database ([`src/lib/storage.ts`](src/lib/
 that used Travocket before trips keep their bookings in the old `travocket` database until you
 tap **Upgrade storage** (on the list, or in Settings). The upgrade copies every booking into the new
 database, checks each one byte for byte, and only then switches over; if anything fails, the new copy
-is deleted and the app stays on the old one. The old copy is kept until you remove it in Settings
+is deleted and the app stays on the old one. The old copy stays on the phone as a backup; the app never deletes it
 ([`src/lib/upgrade.ts`](src/lib/upgrade.ts)). `vite-plugin-pwa`
 generates the manifest and a service worker that precaches the whole app, so it opens with no
 network once installed ([`vite.config.ts`](vite.config.ts)). When it runs from the Home Screen it asks

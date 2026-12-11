@@ -171,7 +171,7 @@
     <QrViewer id={view.id} onClose={() => go({ name: 'list' })} />
   {/key}
 {:else}
-  <Settings {bookings} {mode} currentTripId={tripId} onUpgrade={() => (upgrading = true)} onClose={() => go({ name: 'list' })} onChanged={refresh} />
+  <Settings {bookings} {mode} onUpgrade={() => (upgrading = true)} onClose={() => go({ name: 'list' })} onChanged={refresh} />
 {/if}
 
 {#if intro}<Intro onDone={() => (intro = false)} />{/if}

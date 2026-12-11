@@ -1,18 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { deleteAll, deletePast, hasOldCopy, type Mode } from '../lib/storage';
-  import { removeOldCopy } from '../lib/upgrade';
-  import { OldInUseError } from '../lib/idb';
+  import { deleteAll, deletePast, type Mode } from '../lib/storage';
   import { DEFAULT_LABELS, loadLabels, saveLabels } from '../lib/labels';
   import { todayISO } from '../lib/dates';
   import { BEFORE_MIN, DAY_BEFORE, buildIcs, downloadIcs, loadReminders, saveReminders, upcoming } from '../lib/reminders';
   import type { Booking } from '../lib/types';
   import type { ThemeChoice } from '../theme';
 
-  let { bookings, mode, currentTripId, onUpgrade, onClose, onChanged }: {
+  let { bookings, mode, onUpgrade, onClose, onChanged }: {
     bookings: Booking[];
     mode?: Mode;
-    currentTripId?: string;
     onUpgrade: () => void;
     onClose: () => void;
     onChanged: () => void;
@@ -49,7 +46,6 @@
 
   let used = $state<string>();
   let persisted = $state<boolean>();
-  let oldCopy = $state(false);
   let notice = $state('');
   let error = $state('');
   const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
@@ -62,10 +58,6 @@
 
   onMount(() => {
     readStorage().catch(() => {}); // storage info is optional: hide it if the browser refuses
-  });
-  // Re-check whenever the mode changes (it is undefined until storage has started, and flips on upgrade).
-  $effect(() => {
-    if (mode === 'new') hasOldCopy().then((v) => (oldCopy = v)).catch(() => {});
   });
 
   async function run(action: () => Promise<string>, failure: string | ((e: unknown) => string) = 'Could not change your bookings. Try again.') {
@@ -86,16 +78,6 @@
       const n = await deletePast(todayISO());
       return n === 0 ? 'No past bookings' : `Removed ${n} ${n === 1 ? 'booking' : 'bookings'}`;
     });
-  }
-
-  // removeOldCopy checks, recovers anything missing, then deletes, so the confirm comes first.
-  function removeOld() {
-    if (!confirm('Remove the old copy of your bookings? Your bookings stay in the new storage.')) return;
-    return run(async () => {
-      const { recovered } = await removeOldCopy(currentTripId);
-      oldCopy = false;
-      return `Old copy removed${recovered > 0 ? `, recovered ${recovered} ${recovered === 1 ? 'booking' : 'bookings'}` : ''}`;
-    }, (e) => (e instanceof OldInUseError ? e.message : 'Could not remove the old copy. Your bookings are safe.'));
   }
 
   function removeAll() {
@@ -183,10 +165,7 @@
     <p class="muted">Deleting the app from your Home Screen removes all its data.</p>
     {#if mode === 'old'}
       <button class="secondary" onclick={onUpgrade}>Upgrade storage</button>
-      <p class="muted">Groups your bookings into trips. Your current copy is kept until you remove it.</p>
-    {:else if oldCopy}
-      <button class="secondary" onclick={removeOld}>Remove old copy</button>
-      <p class="muted">Frees the space the pre-upgrade copy uses. Your bookings stay in the new storage.</p>
+      <p class="muted">Groups your bookings into trips. Your current copy stays on this phone as a backup.</p>
     {/if}
   </section>
 </div>

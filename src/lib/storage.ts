@@ -1,6 +1,6 @@
 import { clear, del, delMany, get, keys, set, values, type UseStore } from 'idb-keyval';
 import { isPast } from './dates';
-import { closeNew, closeOld, deleteDatabase, NEW_DB, newStore, OLD_DB, oldStore, storeOn, withExclusiveOld } from './idb';
+import { closeNew, closeOld, deleteDatabase, NEW_DB, newStore, OLD_DB, oldStore } from './idb';
 import type { Code, Booking, Trip } from './types';
 
 export type Mode = 'old' | 'new';
@@ -46,7 +46,8 @@ const mayHaveNew = async (): Promise<boolean> => {
 
 /**
  * Picks the live storage (spec "Storage"): the new database once its `upgraded` record exists; a fresh
- * install (no old records) goes straight to it; otherwise the old store, deleting any half-built copy.
+ * install (no old records) goes straight to it, leaving the old database alone; otherwise the old store,
+ * deleting any half-built copy.
  */
 export async function initStorage(): Promise<Mode> {
   const hasNew = await mayHaveNew(); // old mode with no copy: do not create one just to find it empty
@@ -55,15 +56,6 @@ export async function initStorage(): Promise<Mode> {
     await deleteDatabase(NEW_DB); // a half-built leftover must not become live
     await run('meta', (s) => set('upgraded', { at: Date.now(), count: 0 }, s));
     mode = 'new'; // live from here: saves this session must not land in the old store
-    try {
-      // Re-checked while holding the old database: an old-build tab may have saved since the count.
-      await withExclusiveOld(async (db) => {
-        if ((await keys(storeOn(async () => db, 'tickets'))).length) throw new Error('Old store is not empty');
-      });
-      await run('meta', (s) => set('oldRemoved', true, s));
-    } catch {
-      // e.g. an old-build tab holds the old database open; hasOldCopy() stays true and Settings can remove it.
-    }
     return mode;
   }
   if (hasNew) {
@@ -83,10 +75,6 @@ export async function __resetForTest(): Promise<void> {
 
 /** For tests: sets the in-memory mode without touching any database (e.g. a second tab still on 'old'). */
 export const __setModeForTest = (m: Mode): void => { mode = m; };
-
-/** True while the old database may still exist, i.e. until "Remove old copy" has run. */
-export const hasOldCopy = async (): Promise<boolean> =>
-  mode === 'old' || !(await run('meta', (s) => get('oldRemoved', s)));
 
 // WebKit has known failures re-storing a Blob read back from IndexedDB, so images are stored as bytes.
 export type StoredCode = Omit<Code, 'image'> & { image: Blob | { buf: ArrayBuffer; type: string } };

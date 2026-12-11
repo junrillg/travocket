@@ -78,7 +78,7 @@ interface Booking { /* today's Ticket fields */ tripId: string }
   The app uses the new database only when that record exists. Otherwise it uses the old store
   exactly as today. The record is written last, in its own transaction, after verification.
 - **Fresh install** (old store empty or missing): the app creates `travocket-v2`, writes the
-  `upgraded` record with `count: 0`, and never shows the upgrade button.
+  `upgraded` record with `count: 0`, and never shows the upgrade button. The old database is left alone.
 
 ### Upgrade storage (Settings button, plus a banner on the list)
 
@@ -104,18 +104,15 @@ untouched, and shows what failed with a "Try again" button.
    of vouchers in the same order, and each voucher image's SHA-256 (`crypto.subtle.digest`)
    and MIME type match. Record counts must be equal. The trip must exist.
 7. **Switch.** Write the `meta.upgraded` record. Reload the list from the new storage.
-8. Report: "Upgraded N bookings. Your old copy is kept until you remove it."
+8. Report: "Upgraded N bookings. Your old copy stays on this phone as a backup."
 
 **While upgrading** the whole app is locked behind a progress overlay (no list, form or
 Settings), so nothing can be added or edited mid-copy (builder call).
 
-**Remove old copy** (Settings, shown only after upgrade while the old database exists):
-
-1. Compare the old store with `travocket-v2` by key. Any old record missing from the new
-   database, or changed since the upgrade (an old cached build could still write there), is
-   copied across with its trip set to the current trip, verified the same way, and reported.
-2. Only when every old record is present and verified: confirm dialog, then
-   `indexedDB.deleteDatabase('travocket')`. Any failure: stop, delete nothing (builder call).
+**Old copy is kept** (decided 2026-12-11): the owner chose to ship without old-copy removal after
+review found a race with a stale tab that can still lose a voucher written to the old database.
+The app never deletes `travocket`; the upgrade only reads it and records `oldDigests` for later.
+Removal is future work and must clear the store inside an exclusive `versionchange` transaction.
 
 **Leftovers on startup:** a `travocket-v2` without the `upgraded` record is a half-built copy
 (iOS killed the app mid-upgrade). Delete it on startup and stay on the old store.
@@ -190,7 +187,7 @@ Reached from the trip's rename dialog (a "Delete trip" button).
   one list of every booking and filters it per trip for the list screen.
 - "Delete all bookings" also deletes every trip, so the app lands on "Create a trip". "Remove
   past bookings" keeps trips, even ones it leaves empty (builder call).
-- Upgrade storage / Remove old copy as above.
+- Upgrade storage as above; the old copy is never removed.
 
 ## Tests (builder calls on scope)
 
@@ -202,8 +199,6 @@ One test file for the upgrade using `fake-indexeddb`:
 - Verify catches a changed byte in one image (tamper between copy and verify).
 - Fresh install: no button, `upgraded` written with `count: 0`.
 - Half-built `travocket-v2` on startup is deleted; app stays on old store.
-- Remove old copy: a record added to the old store after upgrade is copied across before the
-  old database is deleted.
 
 Plus small tests for the default trip name and the current-trip pick.
 

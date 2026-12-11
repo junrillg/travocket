@@ -44,7 +44,7 @@
     {:else if phase.name === 'done'}
       <h2 id="upgrade-title">Storage upgraded</h2>
       <p id="upgrade-body">
-        Upgraded {phase.count} {phase.count === 1 ? 'booking' : 'bookings'}. Your old copy is kept until you remove it.
+        Upgraded {phase.count} {phase.count === 1 ? 'booking' : 'bookings'}. Your old copy stays on this phone as a backup.
       </p>
       <button class="primary" bind:this={action} onclick={onClose}>Close</button>
     {:else}

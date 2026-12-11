@@ -1,9 +1,9 @@
-import { del, entries, get, keys, set } from 'idb-keyval';
+import { entries, get, keys, set } from 'idb-keyval';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { NEW_DB, OLD_DB, OldInUseError, newStore, oldStore } from './idb';
-import { __resetForTest, __setModeForTest, hasOldCopy, initStorage, listTrips, toStored, type StoredBooking } from './storage';
+import { NEW_DB, newStore, oldStore } from './idb';
+import { __resetForTest, __setModeForTest, initStorage, listTrips, toStored, type StoredBooking } from './storage';
 import type { Booking } from './types';
-import { removeOldCopy, upgradeStorage, UpgradeError } from './upgrade';
+import { upgradeStorage, UpgradeError } from './upgrade';
 
 const img = (s: string) => new Blob([s], { type: 'image/png' });
 const make = (id: string, startDate: string, vouchers = 1): Booking => ({
@@ -89,68 +89,5 @@ describe('upgradeStorage', () => {
     const estimate = async () => ({ quota: 100, usage: 99 });
     await expect(upgradeStorage({ estimate })).rejects.toThrow('Not enough space: free about 1 MB and try again.');
     expect(await dbNames()).not.toContain(NEW_DB);
-  });
-});
-
-describe('removeOldCopy', () => {
-  it('copies a record added to the old store after upgrade, then deletes the old database', async () => {
-    await upgradeStorage();
-    const [trip] = await listTrips();
-    await seed(make('late', '2026-12-24'));
-    expect(await removeOldCopy(trip.id)).toEqual({ recovered: 1 });
-    expect((await get<StoredBooking>('late', newStore('bookings')))!.tripId).toBe(trip.id);
-    expect(await dbNames()).not.toContain(OLD_DB);
-    expect(await hasOldCopy()).toBe(false);
-  });
-
-  it('leaves bookings edited or deleted in the new database as the owner left them', async () => {
-    await upgradeStorage();
-    const a = (await get<StoredBooking>('a', newStore('bookings')))!;
-    await set('a', { ...a, title: 'Edited' }, newStore('bookings'));
-    await del('c', newStore('bookings'));
-    expect(await removeOldCopy(a.tripId)).toEqual({ recovered: 0 });
-    const all = (await entries<string, StoredBooking>(newStore('bookings'))).map(([, b]) => b);
-    expect(all.map((b) => b.id).sort()).toEqual(['a', 'b']);
-    expect(all.find((b) => b.id === 'a')!.title).toBe('Edited');
-  });
-
-  it('recovers new and changed old records into the current trip, a changed one under a fresh id', async () => {
-    await upgradeStorage();
-    const [trip] = await listTrips();
-    await seed(make('late', '2026-12-24'), { ...make('a', '2026-12-20'), title: 'Changed in old build' });
-    expect(await removeOldCopy(trip.id)).toEqual({ recovered: 2 });
-    const all = (await entries<string, StoredBooking>(newStore('bookings'))).map(([k, b]) => ({ k, ...b }));
-    expect(all).toHaveLength(5);
-    expect(all.find((b) => b.k === 'a')!.title).toBe('Booking a');
-    const changed = all.find((b) => b.title === 'Changed in old build')!;
-    expect(changed.k).not.toBe('a');
-    expect(changed.id).toBe(changed.k);
-    expect(all.find((b) => b.k === 'late')!.tripId).toBe(trip.id);
-    expect(changed.tripId).toBe(trip.id);
-    expect(await listTrips()).toHaveLength(1);
-  });
-
-  it('deletes nothing when another connection holds the old database, not even once it closes', async () => {
-    await upgradeStorage();
-    const [trip] = await listTrips();
-    // An old build's idb-keyval connection ignores versionchange.
-    const req = indexedDB.open(OLD_DB);
-    const other = await new Promise<IDBDatabase>((r) => { req.onsuccess = () => r(req.result); });
-    await expect(removeOldCopy(trip.id)).rejects.toBeInstanceOf(OldInUseError);
-    expect(await hasOldCopy()).toBe(true);
-    // The old build writes a voucher after the failed attempt, then closes.
-    const tx = other.transaction('tickets', 'readwrite');
-    tx.objectStore('tickets').put(await toStored(make('late', '2026-12-24')), 'late');
-    await new Promise((r) => { tx.oncomplete = r; });
-    other.close();
-    await new Promise((r) => setTimeout(r, 20)); // give a queued delete every chance to fire
-    expect(await keys(newStore('meta'))).toContain('upgraded'); // a second operation, after the tick
-    expect(await dbNames()).toContain(OLD_DB);
-    expect((await keys(oldStore())).sort()).toEqual(['a', 'b', 'c', 'late']);
-  });
-
-  it('refuses to run before the upgrade', async () => {
-    await expect(removeOldCopy()).rejects.toThrow();
-    expect(await keys(oldStore())).toHaveLength(3);
   });
 });

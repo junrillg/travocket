@@ -2,7 +2,7 @@ import { get, set, type UseStore } from 'idb-keyval';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NEW_DB, OLD_DB, newStore, oldStore, openNew } from './idb';
 import {
-  __resetForTest, __setStoreForTest, deleteAll, deleteBooking, deletePast, deleteTrip, getBooking, hasOldCopy,
+  __resetForTest, __setStoreForTest, deleteAll, deleteBooking, deletePast, deleteTrip, getBooking,
   initStorage, listBookings, listTrips, saveBooking, saveTrip, storageMode,
 } from './storage';
 import type { Booking } from './types';
@@ -107,30 +107,13 @@ describe('initStorage', () => {
     expect(await initStorage()).toBe('new');
     expect(storageMode()).toBe('new');
     expect(await get('upgraded', newStore('meta'))).toMatchObject({ count: 0 });
-    expect(await hasOldCopy()).toBe(false);
-    expect(await dbNames()).not.toContain(OLD_DB);
+    expect(await dbNames()).toContain(OLD_DB); // never deleted
   });
 
   it('fresh install with a half-built new database: deletes the leftover before going live', async () => {
     await set('stale', make('stale', '2026-12-10'), newStore('bookings')); // leftover, no `upgraded` record
     expect(await initStorage()).toBe('new');
     expect(await listBookings()).toEqual([]);
-  });
-
-  it('fresh install where the old database cannot be deleted: still new, old copy still reported', async () => {
-    // A connection that ignores versionchange, as an old build's idb-keyval one would, blocks the delete.
-    const req = indexedDB.open(OLD_DB);
-    req.onupgradeneeded = () => req.result.createObjectStore('tickets');
-    const other = await new Promise<IDBDatabase>((r) => { req.onsuccess = () => r(req.result); });
-    try {
-      expect(await initStorage()).toBe('new');
-      expect(storageMode()).toBe('new');
-      expect(await hasOldCopy()).toBe(true);
-      await saveBooking(make('a', '2026-12-10'));
-      expect((await get('a', newStore('bookings')))?.id).toBe('a');
-    } finally {
-      other.close();
-    }
   });
 
   it('old data present: stays on old storage and deletes a half-built new database', async () => {
@@ -141,7 +124,6 @@ describe('initStorage', () => {
     expect(await initStorage()).toBe('old');
     expect(await dbNames()).not.toContain(NEW_DB);
     expect((await getBooking('a'))?.id).toBe('a');
-    expect(await hasOldCopy()).toBe(true);
     expect(await listTrips()).toEqual([]);
     await expect(saveTrip({ id: 't', name: 'T', createdAt: 1 })).rejects.toThrow('Upgrade storage first');
     await expect(deleteTrip('t')).rejects.toThrow('Upgrade storage first');
@@ -156,11 +138,10 @@ describe('initStorage', () => {
     open.mockRestore();
   });
 
-  it('upgraded: uses new storage and keeps the old copy flag', async () => {
+  it('upgraded: uses new storage', async () => {
     await set('a', make('a', '2026-12-10'), oldStore());
     await set('upgraded', { at: 1, count: 1 }, newStore('meta'));
     expect(await initStorage()).toBe('new');
-    expect(await hasOldCopy()).toBe(true);
     expect(await listBookings()).toEqual([]); // reads the new store, not the old one
   });
 });
