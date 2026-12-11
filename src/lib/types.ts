@@ -1,5 +1,5 @@
 export interface Code { id: string; label?: string; link?: string; image: Blob }
-export interface Ticket {
+export interface Booking {
   id: string; title: string;
   provider: string; // the name; presets are matched case-insensitively (src/lib/providers.ts)
   providerIcon?: string; providerColor?: string; // custom provider only: icon key, swatch key

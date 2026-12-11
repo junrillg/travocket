@@ -1,4 +1,4 @@
-import type { Ticket } from './types';
+import type { Booking } from './types';
 
 /**
  * Provider presets and the custom-provider choices.
@@ -116,12 +116,12 @@ export type ResolvedProvider =
 const isIconKey = (k?: string): k is IconKey => (ICON_KEYS as readonly string[]).includes(k ?? '');
 
 /**
- * What tile to draw for a ticket's provider. A preset name wins (case-insensitive) with its
+ * What tile to draw for a booking's provider. A preset name wins (case-insensitive) with its
  * fixed colour; otherwise the custom icon and swatch; an unknown icon key falls back to the
- * ticket icon, and a ticket with neither (an old free-text provider) gets a neutral ticket
+ * ticket icon, and a booking with neither (an old free-text provider) gets a neutral ticket
  * tile. No migration needed.
  */
-export function resolveProvider(t: Pick<Ticket, 'provider' | 'providerIcon' | 'providerColor'>): ResolvedProvider {
+export function resolveProvider(t: Pick<Booking, 'provider' | 'providerIcon' | 'providerColor'>): ResolvedProvider {
   const label = t.provider.trim();
   const preset = findPreset(label);
   if (preset) {

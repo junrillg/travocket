@@ -4,14 +4,14 @@
   import { DEFAULT_LABELS, loadLabels, saveLabels } from '../lib/labels';
   import { todayISO } from '../lib/dates';
   import { BEFORE_MIN, DAY_BEFORE, buildIcs, downloadIcs, loadReminders, saveReminders, upcoming } from '../lib/reminders';
-  import type { Ticket } from '../lib/types';
+  import type { Booking } from '../lib/types';
   import type { ThemeChoice } from '../theme';
 
-  let { tickets, onClose, onChanged }: { tickets: Ticket[]; onClose: () => void; onChanged: () => void } = $props();
+  let { bookings, onClose, onChanged }: { bookings: Booking[]; onClose: () => void; onChanged: () => void } = $props();
 
   let reminders = $state(loadReminders());
   const save = () => saveReminders($state.snapshot(reminders));
-  const due = $derived(upcoming(tickets, todayISO()));
+  const due = $derived(upcoming(bookings, todayISO()));
   const addAll = () => downloadIcs(buildIcs(due, reminders));
   const beforeLabel = (m: number) => (m < 60 ? `${m} min` : `${m / 60} h`);
 

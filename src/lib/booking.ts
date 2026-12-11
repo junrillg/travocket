@@ -1,5 +1,5 @@
 import { findPreset } from './providers';
-import type { Ticket } from './types';
+import type { Booking } from './types';
 
 export const newId = (): string => crypto.randomUUID();
 
@@ -13,7 +13,7 @@ export function safeLink(url?: string): string | undefined {
   }
 }
 
-export function validateTicket(t: Ticket): string[] {
+export function validateBooking(t: Booking): string[] {
   const errors: string[] = [];
   if (!t.title.trim()) errors.push('Add a title');
   if (!t.provider.trim()) errors.push('Add a provider');

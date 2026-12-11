@@ -1,7 +1,7 @@
 import { isPast } from './dates';
-import { safeLink } from './ticket';
+import { safeLink } from './booking';
 import { instantOf } from './tz';
-import type { Ticket } from './types';
+import type { Booking } from './types';
 
 export const DAY_BEFORE = ['18:00', '20:00', '21:00'] as const;
 export const BEFORE_MIN = [30, 60, 120, 180] as const;
@@ -39,7 +39,7 @@ export function saveReminders(r: Reminders, storage?: Pick<Storage, 'setItem'>):
   try { (storage ?? localStorage).setItem(KEY, JSON.stringify(r)); } catch { /* keep in-memory value */ }
 }
 
-export const upcoming = (tickets: Ticket[], today: string): Ticket[] => tickets.filter((t) => !isPast(t, today));
+export const upcoming = (bookings: Booking[], today: string): Booking[] => bookings.filter((t) => !isPast(t, today));
 
 const pad = (n: number, w = 2) => String(n).padStart(w, '0');
 const minutes = (hhmm: string) => {
@@ -82,7 +82,7 @@ export function fold(line: string): string {
   return out.join('\r\n');
 }
 
-function event(t: Ticket, r: Reminders, stamp: string): string[] {
+function event(t: Booking, r: Reminders, stamp: string): string[] {
   const lines = ['BEGIN:VEVENT', `UID:${t.id}@travocket`, `DTSTAMP:${stamp}`];
   const startMin = t.time ? minutes(t.time) : 0;
   if (t.time && t.tz) {
@@ -110,15 +110,15 @@ function event(t: Ticket, r: Reminders, stamp: string): string[] {
   return lines;
 }
 
-/** One VCALENDAR with a VEVENT per ticket. Times are floating local (no TZID), or UTC for a booking with a tz. */
-export function buildIcs(tickets: Ticket[], r: Reminders, now: Date = new Date()): string {
+/** One VCALENDAR with a VEVENT per booking. Times are floating local (no TZID), or UTC for a booking with a tz. */
+export function buildIcs(bookings: Booking[], r: Reminders, now: Date = new Date()): string {
   const stamp = utcStamp(now);
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Travocket//EN',
     'CALSCALE:GREGORIAN',
-    ...tickets.flatMap((t) => event(t, r, stamp)),
+    ...bookings.flatMap((t) => event(t, r, stamp)),
     'END:VCALENDAR',
   ];
   return lines.map(fold).join('\r\n') + '\r\n';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatRange, formatTime, groupTickets, isPast, isValidToday, lastDay, nextBookingId, nowHHMM, todayISO } from './dates';
-import type { Ticket } from './types';
+import { formatDay, formatRange, formatTime, groupBookings, isPast, isValidToday, lastDay, nextBookingId, nowHHMM, todayISO } from './dates';
+import type { Booking } from './types';
 
-const t = (id: string, startDate: string, o: Partial<Ticket> = {}): Ticket => ({
+const t = (id: string, startDate: string, o: Partial<Booking> = {}): Booking => ({
   id, title: id, provider: 'Test', startDate, codes: [], createdAt: 0, ...o,
 });
 
@@ -33,9 +33,9 @@ describe('isPast / isValidToday', () => {
   });
 });
 
-describe('groupTickets', () => {
+describe('groupBookings', () => {
   const today = '2026-12-10';
-  const g = groupTickets([
+  const g = groupBookings([
     t('later-untimed', '2026-12-12'),
     t('today-untimed', '2026-12-10'),
     t('today-late', '2026-12-10', { time: '18:00' }),
@@ -47,10 +47,10 @@ describe('groupTickets', () => {
 
   it('groups upcoming by startDate ascending, ranged-from-yesterday included', () => {
     expect(g.upcoming.map((d) => d.date)).toEqual(['2026-12-09', '2026-12-10', '2026-12-12']);
-    expect(g.upcoming[0].tickets.map((x) => x.id)).toEqual(['ranged']);
+    expect(g.upcoming[0].bookings.map((x) => x.id)).toEqual(['ranged']);
   });
   it('orders timed before untimed within a day', () => {
-    expect(g.upcoming[1].tickets.map((x) => x.id)).toEqual(['today-early', 'today-late', 'today-untimed']);
+    expect(g.upcoming[1].bookings.map((x) => x.id)).toEqual(['today-early', 'today-late', 'today-untimed']);
   });
   it('sorts past by lastDay, newest first', () => {
     expect(g.past.map((x) => x.id)).toEqual(['old2', 'old1']);

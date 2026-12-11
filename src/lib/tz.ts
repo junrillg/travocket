@@ -1,5 +1,5 @@
 import { formatTime } from './dates';
-import type { Ticket } from './types';
+import type { Booking } from './types';
 
 /** Common travel zones for the form (design: builder call). */
 export const TRAVEL_ZONES = [
@@ -62,7 +62,7 @@ export const zoneLabel = (tz: string, ms = Date.now(), locale?: string): string 
  * The list's time string. Same offset as the phone, or no tz: plain formatTime.
  * Otherwise "14:00 (2PM) JST · 13:00 (1PM) PHT", with a short weekday on the phone part if its day differs.
  */
-export function formatBookingTime(t: Pick<Ticket, 'startDate' | 'time' | 'tz'>, phone = deviceZone(), locale?: string): string {
+export function formatBookingTime(t: Pick<Booking, 'startDate' | 'time' | 'tz'>, phone = deviceZone(), locale?: string): string {
   if (!t.time) return '';
   if (!t.tz) return formatTime(t.time);
   const ms = instantOf(t.startDate, t.time, t.tz);

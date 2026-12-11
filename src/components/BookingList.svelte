@@ -1,12 +1,12 @@
 <script lang="ts">
-  import type { Ticket } from '../lib/types';
+  import type { Booking } from '../lib/types';
   import ProviderTile from './ProviderTile.svelte';
   import { resolveProvider } from '../lib/providers';
   import { formatBookingTime } from '../lib/tz';
-  import { formatDay, formatRange, groupTickets, isValidToday, nextBookingId, nowHHMM, todayISO } from '../lib/dates';
+  import { formatDay, formatRange, groupBookings, isValidToday, nextBookingId, nowHHMM, todayISO } from '../lib/dates';
 
-  let { tickets, loadError, onRetry, onOpen, onAdd, onEdit, onSettings }: {
-    tickets: Ticket[];
+  let { bookings, loadError, onRetry, onOpen, onAdd, onEdit, onSettings }: {
+    bookings: Booking[];
     loadError: boolean;
     onRetry: () => void;
     onOpen: (id: string) => void;
@@ -15,14 +15,14 @@
     onSettings: () => void;
   } = $props();
 
-  // today is re-read whenever the ticket list is reloaded (App reloads on return and on resume).
+  // today is re-read whenever the booking list is reloaded (App reloads on return and on resume).
   const view = $derived.by(() => {
     const today = todayISO();
-    return { today, nextId: nextBookingId(tickets, today, nowHHMM()), ...groupTickets(tickets, today) };
+    return { today, nextId: nextBookingId(bookings, today, nowHHMM()), ...groupBookings(bookings, today) };
   });
 </script>
 
-{#snippet row(t: Ticket, today: string, nextId?: string)}
+{#snippet row(t: Booking, today: string, nextId?: string)}
   {@const provider = resolveProvider(t)}
   <li class="row" class:today={isValidToday(t, today)}>
     <button class="open" onclick={() => onOpen(t.id)}>
@@ -55,18 +55,18 @@
     </div>
   {/if}
 
-  {#if tickets.length === 0 && !loadError}
+  {#if bookings.length === 0 && !loadError}
     <section class="empty">
       <h2>No bookings yet</h2>
       <p>Add a booking and its voucher QR codes. It stays on this phone and works offline.</p>
       <button class="primary" onclick={onAdd}>Add booking</button>
     </section>
-  {:else if tickets.length > 0}
+  {:else if bookings.length > 0}
     {#each view.upcoming as group (group.date)}
       <section>
         <h2>{formatDay(group.date, view.today)}</h2>
         <ul>
-          {#each group.tickets as t (t.id)}{@render row(t, view.today, view.nextId)}{/each}
+          {#each group.bookings as t (t.id)}{@render row(t, view.today, view.nextId)}{/each}
         </ul>
       </section>
     {/each}

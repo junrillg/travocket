@@ -1,5 +1,5 @@
 import { instantOf } from './tz';
-import type { Ticket } from './types';
+import type { Booking } from './types';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -7,27 +7,27 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export const todayISO = (now: Date = new Date()): string =>
   `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 
-export const lastDay = (t: Ticket): string => t.endDate ?? t.startDate;
+export const lastDay = (t: Booking): string => t.endDate ?? t.startDate;
 
 // YYYY-MM-DD compares correctly as plain strings.
-export const isPast = (t: Ticket, today: string): boolean => lastDay(t) < today;
+export const isPast = (t: Booking, today: string): boolean => lastDay(t) < today;
 
-export const isValidToday = (t: Ticket, today: string): boolean =>
+export const isValidToday = (t: Booking, today: string): boolean =>
   t.startDate <= today && today <= lastDay(t);
 
-// Timed tickets first in time order, untimed after; createdAt keeps ties stable.
-const byTime = (a: Ticket, b: Ticket): number =>
+// Timed bookings first in time order, untimed after; createdAt keeps ties stable.
+const byTime = (a: Booking, b: Booking): number =>
   a.time && b.time ? a.time.localeCompare(b.time) || a.createdAt - b.createdAt
   : a.time ? -1 : b.time ? 1 : a.createdAt - b.createdAt;
 
-export function groupTickets(tickets: Ticket[], today: string) {
-  const upcoming: { date: string; tickets: Ticket[] }[] = [];
-  const past: Ticket[] = [];
-  for (const t of [...tickets].sort((a, b) => a.startDate.localeCompare(b.startDate) || byTime(a, b))) {
+export function groupBookings(bookings: Booking[], today: string) {
+  const upcoming: { date: string; bookings: Booking[] }[] = [];
+  const past: Booking[] = [];
+  for (const t of [...bookings].sort((a, b) => a.startDate.localeCompare(b.startDate) || byTime(a, b))) {
     if (isPast(t, today)) { past.push(t); continue; }
     const last = upcoming[upcoming.length - 1];
-    if (last?.date === t.startDate) last.tickets.push(t);
-    else upcoming.push({ date: t.startDate, tickets: [t] });
+    if (last?.date === t.startDate) last.bookings.push(t);
+    else upcoming.push({ date: t.startDate, bookings: [t] });
   }
   past.sort((a, b) => lastDay(b).localeCompare(lastDay(a)));
   return { upcoming, past };
@@ -62,17 +62,17 @@ export function formatTime(hhmm: string): string {
   return `${hhmm} (${h12}${m ? `:${pad(m)}` : ''}${h < 12 ? 'AM' : 'PM'})`;
 }
 
-/** Local HH:MM, comparable as a string with Ticket.time. */
+/** Local HH:MM, comparable as a string with Booking.time. */
 export const nowHHMM = (d: Date = new Date()): string => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 /**
  * Earliest timed booking valid today that has not started before now (untimed are ignored).
  * A booking with a tz compares its true start instant with `nowMs`; others compare wall time with `now`.
  */
-export function nextBookingId(tickets: Ticket[], today: string, now: string, nowMs: number = Date.now()): string | undefined {
+export function nextBookingId(bookings: Booking[], today: string, now: string, nowMs: number = Date.now()): string | undefined {
   // A multi-day booking's time is read on today's date, as before.
-  const at = (t: Ticket) => instantOf(today, t.time!, t.tz);
-  return tickets
+  const at = (t: Booking) => instantOf(today, t.time!, t.tz);
+  return bookings
     .filter((t) => t.time && isValidToday(t, today) && (t.tz ? at(t) >= Math.floor(nowMs / 60_000) * 60_000 : t.time >= now))
     .sort((a, b) => (a.tz || b.tz ? at(a) - at(b) || a.createdAt - b.createdAt : byTime(a, b)))[0]?.id;
 }

@@ -39,7 +39,7 @@
   /* ---- Colour: "valid today" (green, never on buttons) ---------------- */
   --color-today: light-dark(#0b7a3e, #3ddc84);         /* badge fill / today text, 5.4:1 with its on-colour */
   --color-on-today: light-dark(#ffffff, #0b0f15);
-  --color-today-soft: light-dark(#e3f5ea, #0f2e1d);    /* tinted row background for today's tickets */
+  --color-today-soft: light-dark(#e3f5ea, #0f2e1d);    /* tinted row background for today's bookings */
 
   /* ---- Colour: danger (delete, clear past) ---------------------------- */
   --color-danger: light-dark(#c0261b, #ff6b5e);        /* destructive buttons / text, 5.9:1 with its on-colour */
@@ -66,7 +66,7 @@
   --text-xs: 0.8125rem;   /* 13px  captions, QR label counter */
   --text-sm: 0.9375rem;   /* 15px  secondary lines (date range, provider tag) */
   --text-md: 1.0625rem;   /* 17px  body, inputs, buttons (iOS body size) */
-  --text-lg: 1.25rem;     /* 20px  ticket title in the list */
+  --text-lg: 1.25rem;     /* 20px  booking title in the list */
   --text-xl: 1.5rem;      /* 24px  section headings (date groups) */
   --text-2xl: 2.125rem;   /* 34px  screen title (iOS large title) */
   --leading-tight: 1.2;   /* headings */
@@ -92,7 +92,7 @@
 
   /* ---- Tap targets ----------------------------------------------------- */
   --tap-min: 44px;     /* minimum height/width of anything tappable */
-  --tap-primary: 56px; /* primary one-handed actions (Save, Add ticket) */
+  --tap-primary: 56px; /* primary one-handed actions (Save, Add booking) */
 
   /* ---- Elevation & motion ---------------------------------------------- */
   --shadow-raised:

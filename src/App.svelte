@@ -5,13 +5,13 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import TicketForm from './components/TicketForm.svelte';
+  import BookingForm from './components/BookingForm.svelte';
   import QrViewer from './components/QrViewer.svelte';
-  import TicketList from './components/TicketList.svelte';
+  import BookingList from './components/BookingList.svelte';
   import Settings from './components/Settings.svelte';
   import Intro from './components/Intro.svelte';
-  import { listTickets } from './lib/storage';
-  import type { Ticket } from './lib/types';
+  import { listBookings } from './lib/storage';
+  import type { Booking } from './lib/types';
 
   type View =
     | { name: 'list' }
@@ -20,7 +20,7 @@
     | { name: 'settings' };
 
   let view = $state<View>({ name: 'list' });
-  let tickets = $state<Ticket[]>([]);
+  let bookings = $state<Booking[]>([]);
   let loadError = $state(false);
   // Once per page load (module flag survives remounts), never under reduced motion, gone on the first navigation.
   let intro = $state(!introPlayed && !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -28,7 +28,7 @@
 
   async function refresh() {
     try {
-      tickets = await listTickets();
+      bookings = await listBookings();
       loadError = false;
     } catch {
       loadError = true; // keep the last good list
@@ -53,8 +53,8 @@
 </script>
 
 {#if view.name === 'list'}
-  <TicketList
-    {tickets}
+  <BookingList
+    {bookings}
     {loadError}
     onRetry={refresh}
     onOpen={(id) => go({ name: 'viewer', id })}
@@ -64,14 +64,14 @@
   />
 {:else if view.name === 'form'}
   {#key view.id}
-    <TicketForm id={view.id} onDone={() => go({ name: 'list' })} />
+    <BookingForm id={view.id} onDone={() => go({ name: 'list' })} />
   {/key}
 {:else if view.name === 'viewer'}
   {#key view.id}
     <QrViewer id={view.id} onClose={() => go({ name: 'list' })} />
   {/key}
 {:else}
-  <Settings {tickets} onClose={() => go({ name: 'list' })} onChanged={refresh} />
+  <Settings {bookings} onClose={() => go({ name: 'list' })} onChanged={refresh} />
 {/if}
 
 {#if intro}<Intro onDone={() => (intro = false)} />{/if}

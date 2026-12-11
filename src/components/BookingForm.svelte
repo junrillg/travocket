@@ -8,12 +8,12 @@
     BOOKING_PRESETS, DEFAULT_SWATCH, ICON_KEYS, ICON_LABELS, SWATCHES, TRANSPORT_PRESETS,
     findPreset, glyphOn, resolveProvider,
   } from '../lib/providers';
-  import { deleteTicket, getTicket, saveTicket } from '../lib/storage';
+  import { deleteBooking, getBooking, saveBooking } from '../lib/storage';
   import { loadLabels } from '../lib/labels';
-  import { newId, validateTicket } from '../lib/ticket';
+  import { newId, validateBooking } from '../lib/booking';
   import { loadImage } from '../lib/image';
   import { TRAVEL_ZONES, deviceZone, zoneLabel } from '../lib/tz';
-  import type { Ticket } from '../lib/types';
+  import type { Booking } from '../lib/types';
 
   let { id, onDone }: { id?: string; onDone: () => void } = $props();
 
@@ -33,7 +33,7 @@
   const CUSTOM = 'custom';
   let choice = $state('');
   let customName = $state('');
-  // undefined = not picked: an old free-text ticket keeps its neutral tile until the user picks.
+  // undefined = not picked: an old free-text booking keeps its neutral tile until the user picks.
   let customIcon = $state<string | undefined>('ticket');
   let customColor = $state<string | undefined>(DEFAULT_SWATCH);
   const customTile = $derived(resolveProvider({ provider: '', providerIcon: customIcon, providerColor: customColor }));
@@ -60,9 +60,9 @@
 
   onMount(async () => {
     if (id === undefined) return;
-    let t: Ticket | undefined;
+    let t: Booking | undefined;
     try {
-      t = await getTicket(id);
+      t = await getBooking(id);
     } catch {
       loadFailed = true;
       loaded = true;
@@ -135,7 +135,7 @@
 
   async function save() {
     if (saving) return;
-    const ticket: Ticket = {
+    const booking: Booking = {
       id: id ?? newId(),
       title: title.trim(),
       provider: choice === CUSTOM ? customName.trim() : choice,
@@ -151,11 +151,11 @@
       codes: rows.map((r) => ({ id: r.id, label: opt(r.label), link: opt(r.link), image: r.image })),
       createdAt,
     };
-    errors = validateTicket(ticket);
+    errors = validateBooking(booking);
     if (errors.length > 0) return;
     saving = true;
     try {
-      await saveTicket(ticket);
+      await saveBooking(booking);
       onDone();
     } catch {
       errors = ['Could not save. The phone storage may be full.'];
@@ -166,7 +166,7 @@
   async function remove() {
     if (id === undefined || !confirm(`Delete "${title.trim() || 'this booking'}"? This cannot be undone.`)) return;
     try {
-      await deleteTicket(id);
+      await deleteBooking(id);
       onDone();
     } catch {
       errors = ['Could not delete. Try again.'];

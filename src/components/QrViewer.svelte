@@ -1,20 +1,20 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { getTicket } from '../lib/storage';
-  import { safeLink } from '../lib/ticket';
+  import { getBooking } from '../lib/storage';
+  import { safeLink } from '../lib/booking';
   import { resolveProvider } from '../lib/providers';
   import ProviderTile from './ProviderTile.svelte';
   import { keepAwake } from '../lib/wakelock';
   import { buildIcs, downloadIcs, loadReminders } from '../lib/reminders';
   import CalendarPlus from '@lucide/svelte/icons/calendar-plus';
-  import type { Ticket } from '../lib/types';
+  import type { Booking } from '../lib/types';
 
   let { id, onClose }: { id: string; onClose: () => void } = $props();
 
   type Slide = { id: string; label?: string; link?: string; url: string };
 
   let status = $state<'loading' | 'ready' | 'missing' | 'error'>('loading');
-  let ticket = $state<Ticket>();
+  let booking = $state<Booking>();
   let slides = $state<Slide[]>([]);
   let index = $state(0);
   let strip = $state<HTMLElement>();
@@ -26,20 +26,20 @@
   let destroyed = false;
   let release: (() => void) | undefined;
 
-  const link = $derived(safeLink(ticket?.link));
+  const link = $derived(safeLink(booking?.link));
   // Slides without a voucher link keep the same height so the QR and picker don't jump while swiping.
   const hasLinks = $derived(slides.some((s) => s.link));
 
   async function load() {
     status = 'loading';
     try {
-      const t = await getTicket(id);
+      const t = await getBooking(id);
       if (destroyed) return;
       if (!t || t.codes.length === 0) {
         status = 'missing';
         return;
       }
-      ticket = t;
+      booking = t;
       slides = t.codes.map((c) => ({ id: c.id, label: c.label, link: safeLink(c.link), url: URL.createObjectURL(c.image) }));
       status = 'ready';
     } catch {
@@ -79,18 +79,18 @@
 <div class="viewer">
   <header>
     <div class="heading">
-      {#if ticket}<ProviderTile info={resolveProvider(ticket)} size="sm" />{/if}
+      {#if booking}<ProviderTile info={resolveProvider(booking)} size="sm" />{/if}
       <div class="titles">
-        <h1>{ticket?.title ?? ''}</h1>
-        {#if ticket?.ref}<p class="ref">Booking no. {ticket.ref}</p>{/if}
+        <h1>{booking?.title ?? ''}</h1>
+        {#if booking?.ref}<p class="ref">Booking no. {booking.ref}</p>{/if}
       </div>
     </div>
-    {#if ticket}
+    {#if booking}
       <button
         class="calendar"
         aria-label="Add to Calendar"
         title="Add to Calendar"
-        onclick={() => ticket && downloadIcs(buildIcs([ticket], loadReminders()))}
+        onclick={() => booking && downloadIcs(buildIcs([booking], loadReminders()))}
       ><CalendarPlus size={24} aria-hidden="true" /></button>
     {/if}
     <button class="close" onclick={onClose}>Close</button>
