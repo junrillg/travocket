@@ -1,39 +1,80 @@
-import { clear, createStore, del, get, set, values, type UseStore } from 'idb-keyval';
+import { clear, del, delMany, get, keys, set, values, type UseStore } from 'idb-keyval';
 import { isPast } from './dates';
-import type { Code, Booking } from './types';
+import { closeNew, closeOld, deleteDatabase, NEW_DB, newStore, OLD_DB, oldStore } from './idb';
+import type { Code, Booking, Trip } from './types';
 
-// The store keeps its original name 'tickets' so existing data stays readable.
-const open = () => createStore('travocket', 'tickets');
-let store: UseStore = open();
+type Mode = 'old' | 'new';
+type Target = 'old' | 'bookings' | 'trips' | 'meta';
 
-/** Test hook: swap the live store (e.g. for one that fails). */
-export const __setStoreForTest = (s: UseStore): void => { store = s; };
+// 'old' until initStorage says otherwise, so the old store is used exactly as before.
+let mode: Mode = 'old';
+let override: UseStore | undefined;
+
+export const storageMode = (): Mode => mode;
+
+/** Test hook: the next store access uses `s` (e.g. one that fails) instead of the live store. */
+export const __setStoreForTest = (s: UseStore): void => { override = s; };
+
+const storeFor = (t: Target): UseStore => (t === 'old' ? oldStore() : newStore(t));
 
 /**
- * iOS can drop a backgrounded page's IndexedDB connection; idb-keyval keeps one forever, so every
- * later call would fail until a cold start. On failure, open a fresh store and retry once.
+ * iOS can drop a backgrounded page's IndexedDB connection, and a cached connection would then fail
+ * every later call until a cold start. On failure, drop the connection and retry once on a fresh one.
  */
-async function run<T>(op: (s: UseStore) => Promise<T>): Promise<T> {
+async function run<T>(t: Target, op: (s: UseStore) => Promise<T>): Promise<T> {
+  const s = override ?? storeFor(t);
+  override = undefined;
   try {
-    return await op(store);
+    return await op(s);
   } catch {
-    store = open();
-    return op(store);
+    if (t === 'old') closeOld(); else closeNew();
+    return op(storeFor(t));
   }
 }
 
-// WebKit has known failures re-storing a Blob read back from IndexedDB, so images are stored as bytes.
-type StoredCode = Omit<Code, 'image'> & { image: Blob | { buf: ArrayBuffer; type: string } };
-type StoredBooking = Omit<Booking, 'codes'> & { codes: StoredCode[] };
+const bookings = (): Target => (mode === 'new' ? 'bookings' : 'old');
 
-const toStored = async (t: Booking): Promise<StoredBooking> => ({
+/**
+ * Picks the live storage (spec "Storage"): the new database once its `upgraded` record exists; a fresh
+ * install (no old records) goes straight to it; otherwise the old store, deleting any half-built copy.
+ */
+export async function initStorage(): Promise<Mode> {
+  if (await run('meta', (s) => get('upgraded', s))) return (mode = 'new');
+  if ((await run('old', (s) => keys(s))).length === 0) {
+    await run('meta', (s) => set('upgraded', { at: Date.now(), count: 0 }, s));
+    await deleteDatabase(OLD_DB);
+    await run('meta', (s) => set('oldRemoved', true, s));
+    return (mode = 'new');
+  }
+  closeNew();
+  await deleteDatabase(NEW_DB);
+  return (mode = 'old');
+}
+
+/** For tests: back to the pre-init state with both databases gone. */
+export async function __resetForTest(): Promise<void> {
+  mode = 'old';
+  override = undefined;
+  await deleteDatabase(NEW_DB);
+  await deleteDatabase(OLD_DB);
+}
+
+/** True while the old database may still exist, i.e. until "Remove old copy" has run. */
+export const hasOldCopy = async (): Promise<boolean> =>
+  mode === 'old' || !(await run('meta', (s) => get('oldRemoved', s)));
+
+// WebKit has known failures re-storing a Blob read back from IndexedDB, so images are stored as bytes.
+export type StoredCode = Omit<Code, 'image'> & { image: Blob | { buf: ArrayBuffer; type: string } };
+export type StoredBooking = Omit<Booking, 'codes'> & { codes: StoredCode[] };
+
+export const toStored = async (t: Booking): Promise<StoredBooking> => ({
   ...t,
   codes: await Promise.all(
     t.codes.map(async (c) => ({ ...c, image: { buf: await c.image.arrayBuffer(), type: c.image.type } })),
   ),
 });
 
-const fromStored = (t: StoredBooking): Booking => ({
+export const fromStored = (t: StoredBooking): Booking => ({
   ...t,
   codes: t.codes.map((c) => ({
     ...c,
@@ -42,17 +83,38 @@ const fromStored = (t: StoredBooking): Booking => ({
 });
 
 export const listBookings = async (): Promise<Booking[]> =>
-  (await run((s) => values<StoredBooking>(s))).map(fromStored);
+  (await run(bookings(), (s) => values<StoredBooking>(s))).map(fromStored);
 export const getBooking = async (id: string): Promise<Booking | undefined> => {
-  const t = await run((s) => get<StoredBooking>(id, s));
+  const t = await run(bookings(), (s) => get<StoredBooking>(id, s));
   return t && fromStored(t);
 };
 export const saveBooking = async (t: Booking): Promise<void> => {
   const stored = await toStored(t);
-  return run((s) => set(t.id, stored, s));
+  return run(bookings(), (s) => set(t.id, stored, s));
 };
-export const deleteBooking = (id: string): Promise<void> => run((s) => del(id, s));
-export const deleteAll = (): Promise<void> => run((s) => clear(s));
+export const deleteBooking = (id: string): Promise<void> => run(bookings(), (s) => del(id, s));
+export async function deleteAll(): Promise<void> {
+  await run(bookings(), (s) => clear(s));
+  if (mode === 'new') await run('trips', (s) => clear(s));
+}
+
+const needNew = () => {
+  if (mode !== 'new') throw new Error('Upgrade storage first');
+};
+
+export const listTrips = async (): Promise<Trip[]> => (mode === 'new' ? run('trips', (s) => values<Trip>(s)) : []);
+export async function saveTrip(t: Trip): Promise<void> {
+  needNew();
+  await run('trips', (s) => set(t.id, t, s));
+}
+/** Deletes the trip and its bookings; returns how many bookings went. */
+export async function deleteTrip(id: string): Promise<number> {
+  needNew();
+  const ids = (await run('bookings', (s) => values<StoredBooking>(s))).filter((b) => b.tripId === id).map((b) => b.id);
+  await run('bookings', (s) => delMany(ids, s));
+  await run('trips', (s) => del(id, s));
+  return ids.length;
+}
 
 /** Removes bookings whose last day is before `today`; returns how many. */
 export async function deletePast(today: string): Promise<number> {

@@ -10,7 +10,7 @@
   import BookingList from './components/BookingList.svelte';
   import Settings from './components/Settings.svelte';
   import Intro from './components/Intro.svelte';
-  import { listBookings } from './lib/storage';
+  import { initStorage, listBookings } from './lib/storage';
   import type { Booking } from './lib/types';
 
   type View =
@@ -42,7 +42,8 @@
   }
 
   onMount(() => {
-    refresh();
+    // Pick old or new storage before the first read. If that fails, stay on the old store (the default).
+    initStorage().catch(() => {}).then(refresh);
     // A home-screen app can stay open past midnight: reload when it comes back to the front.
     const onVisible = () => {
       if (document.visibilityState === 'visible' && view.name === 'list') refresh();
