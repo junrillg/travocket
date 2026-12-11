@@ -111,6 +111,28 @@ describe('initStorage', () => {
     expect(await dbNames()).not.toContain(OLD_DB);
   });
 
+  it('fresh install with a half-built new database: deletes the leftover before going live', async () => {
+    await set('stale', make('stale', '2026-12-10'), newStore('bookings')); // leftover, no `upgraded` record
+    expect(await initStorage()).toBe('new');
+    expect(await listBookings()).toEqual([]);
+  });
+
+  it('fresh install where the old database cannot be deleted: still new, old copy still reported', async () => {
+    // A connection that ignores versionchange, as an old build's idb-keyval one would, blocks the delete.
+    const req = indexedDB.open(OLD_DB);
+    req.onupgradeneeded = () => req.result.createObjectStore('tickets');
+    const other = await new Promise<IDBDatabase>((r) => { req.onsuccess = () => r(req.result); });
+    try {
+      expect(await initStorage()).toBe('new');
+      expect(storageMode()).toBe('new');
+      expect(await hasOldCopy()).toBe(true);
+      await saveBooking(make('a', '2026-12-10'));
+      expect((await get('a', newStore('bookings')))?.id).toBe('a');
+    } finally {
+      other.close();
+    }
+  });
+
   it('old data present: stays on old storage and deletes a half-built new database', async () => {
     await set('a', make('a', '2026-12-10'), oldStore());
     await set('x', make('x', '2026-12-10'), newStore('bookings')); // leftover, no `upgraded` record

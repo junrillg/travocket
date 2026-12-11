@@ -16,11 +16,16 @@ function connect(name: string, open: () => IDBOpenDBRequest): Promise<IDBDatabas
   let p = conns.get(name);
   if (!p) {
     const req = open();
-    p = request(req).then((db) => {
-      // Another delete or upgrade wants this database: let it through and reopen on next use.
-      db.onversionchange = () => { db.close(); if (conns.get(name) === p) conns.delete(name); };
-      return db;
-    });
+    const forget = () => { if (conns.get(name) === p) conns.delete(name); };
+    p = request(req).then(
+      (db) => {
+        // Another delete or upgrade wants this database: let it through and reopen on next use.
+        db.onversionchange = () => { db.close(); forget(); };
+        db.onclose = forget; // the browser closed it (e.g. iOS): reopen on next use
+        return db;
+      },
+      (e) => { forget(); throw e; }, // never cache a failed open
+    );
     conns.set(name, p);
   }
   return p;

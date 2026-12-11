@@ -43,7 +43,7 @@
 
   onMount(() => {
     // Pick old or new storage before the first read. If that fails, stay on the old store (the default).
-    initStorage().catch(() => {}).then(refresh);
+    initStorage().catch((e) => console.error('initStorage failed', e)).then(refresh);
     // A home-screen app can stay open past midnight: reload when it comes back to the front.
     const onVisible = () => {
       if (document.visibilityState === 'visible' && view.name === 'list') refresh();

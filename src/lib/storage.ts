@@ -41,10 +41,16 @@ const bookings = (): Target => (mode === 'new' ? 'bookings' : 'old');
 export async function initStorage(): Promise<Mode> {
   if (await run('meta', (s) => get('upgraded', s))) return (mode = 'new');
   if ((await run('old', (s) => keys(s))).length === 0) {
+    await deleteDatabase(NEW_DB); // a half-built leftover must not become live
     await run('meta', (s) => set('upgraded', { at: Date.now(), count: 0 }, s));
-    await deleteDatabase(OLD_DB);
-    await run('meta', (s) => set('oldRemoved', true, s));
-    return (mode = 'new');
+    mode = 'new'; // live from here: saves this session must not land in the old store
+    try {
+      await deleteDatabase(OLD_DB);
+      await run('meta', (s) => set('oldRemoved', true, s));
+    } catch {
+      // e.g. an old-build tab holds the old database open; hasOldCopy() stays true and Settings can remove it.
+    }
+    return mode;
   }
   closeNew();
   await deleteDatabase(NEW_DB);
