@@ -32,7 +32,7 @@
 
 <h1>
   <button class="switcher" aria-haspopup="dialog" onclick={() => menu?.showModal()}>
-    {current?.name}<ChevronDown size={24} aria-hidden="true" />
+    <span class="label">{current?.name}</span><ChevronDown size={22} aria-hidden="true" />
   </button>
 </h1>
 
@@ -56,15 +56,17 @@
 
 <style>
   h1 {
+    flex: 1;
     min-width: 0;
-    font-size: var(--text-2xl);
+    font-size: var(--text-lg); /* smaller than the old "Bookings" title: "September 2026 Trip" fits beside Settings at 390px */
     font-weight: var(--weight-bold);
   }
-  /* Block with inline text so the chevron follows the last word of a wrapped name. */
+  /* One line: a long name ends in an ellipsis and the chevron always stays visible. */
   .switcher {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
     max-width: 100%;
-    overflow-wrap: anywhere;
     padding: 0;
     border: 0;
     border-radius: var(--radius-md);
@@ -75,9 +77,14 @@
   .switcher:active {
     background: var(--color-pressed);
   }
+  .label {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
   .switcher :global(svg) {
-    margin-left: var(--space-1);
-    vertical-align: -0.1em;
+    flex: none;
     color: var(--color-accent);
   }
   .name {

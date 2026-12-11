@@ -211,7 +211,7 @@
     border-left: 1px solid var(--color-border);
   }
   .plain {
-    flex: none; /* a long trip name wraps instead of squeezing Settings */
+    flex: none; /* a long trip name ellipsizes instead of squeezing Settings */
     padding: 0 var(--space-3);
     border-radius: var(--radius-md);
     color: var(--color-accent);
