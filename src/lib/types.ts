@@ -6,4 +6,6 @@ export interface Booking {
   startDate: string; endDate?: string; time?: string; // YYYY-MM-DD, HH:MM
   tz?: string; // IANA zone of `time`, e.g. Asia/Tokyo; missing = the phone's zone
   link?: string; ref?: string; note?: string; codes: Code[]; createdAt: number;
+  tripId?: string;
 }
+export interface Trip { id: string; name: string; createdAt: number }
