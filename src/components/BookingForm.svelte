@@ -172,8 +172,8 @@
     try {
       await saveBooking(booking);
       onDone(picker ? selectedTrip : undefined);
-    } catch {
-      errors = ['Could not save. The phone storage may be full.'];
+    } catch (e) {
+      errors = [e instanceof Error && e.message === 'Pick a trip' ? 'Pick a trip.' : 'Could not save. The phone storage may be full.'];
       saving = false;
     }
   }

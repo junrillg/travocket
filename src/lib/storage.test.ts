@@ -1,5 +1,5 @@
 import { get, set, type UseStore } from 'idb-keyval';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NEW_DB, OLD_DB, newStore, oldStore, openNew } from './idb';
 import {
   __resetForTest, __setStoreForTest, deleteAll, deleteBooking, deletePast, deleteTrip, getBooking, hasOldCopy,
@@ -9,7 +9,7 @@ import type { Booking } from './types';
 
 const make = (id: string, startDate: string, endDate?: string): Booking => ({
   id, title: `Booking ${id}`, provider: 'Test', startDate, endDate, time: '09:30',
-  link: 'https://example.com', note: 'n', createdAt: 1,
+  link: 'https://example.com', note: 'n', createdAt: 1, tripId: 't1',
   codes: [{ id: `${id}-c`, label: 'Adult', image: new Blob(['0123456789'], { type: 'image/png' }) }],
 });
 
@@ -147,6 +147,15 @@ describe('initStorage', () => {
     await expect(deleteTrip('t')).rejects.toThrow('Upgrade storage first');
   });
 
+  it('old data present and no new database: never opens or creates travocket-v2', async () => {
+    await set('a', make('a', '2026-12-10'), oldStore());
+    const open = vi.spyOn(indexedDB, 'open');
+    expect(await initStorage()).toBe('old');
+    expect(open.mock.calls.map(([n]) => n)).not.toContain(NEW_DB);
+    expect(await dbNames()).not.toContain(NEW_DB);
+    open.mockRestore();
+  });
+
   it('upgraded: uses new storage and keeps the old copy flag', async () => {
     await set('a', make('a', '2026-12-10'), oldStore());
     await set('upgraded', { at: 1, count: 1 }, newStore('meta'));
@@ -183,6 +192,11 @@ describe('trips (new mode)', () => {
     await deleteAll();
     expect(await listBookings()).toEqual([]);
     expect(await listTrips()).toEqual([]);
+  });
+
+  it('refuses to save a booking with no trip, so none is stored where no trip shows it', async () => {
+    await expect(saveBooking({ ...make('a', '2026-12-10'), tripId: undefined })).rejects.toThrow('Pick a trip');
+    expect(await listBookings()).toEqual([]);
   });
 
   it('retries once on a fresh connection when the cached one has died', async () => {

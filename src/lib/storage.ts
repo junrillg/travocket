@@ -1,6 +1,6 @@
 import { clear, del, delMany, get, keys, set, values, type UseStore } from 'idb-keyval';
 import { isPast } from './dates';
-import { closeNew, closeOld, deleteDatabase, NEW_DB, newStore, OLD_DB, oldStore } from './idb';
+import { closeNew, closeOld, deleteDatabase, NEW_DB, newStore, OLD_DB, oldStore, storeOn, withExclusiveOld } from './idb';
 import type { Code, Booking, Trip } from './types';
 
 export type Mode = 'old' | 'new';
@@ -34,26 +34,42 @@ export async function run<T>(t: Target, op: (s: UseStore) => Promise<T>): Promis
 
 const bookings = (): Target => (mode === 'new' ? 'bookings' : 'old');
 
+/** False only when the browser can list databases and travocket-v2 is not among them. */
+const mayHaveNew = async (): Promise<boolean> => {
+  if (typeof indexedDB.databases !== 'function') return true;
+  try {
+    return (await indexedDB.databases()).some((d) => d.name === NEW_DB);
+  } catch {
+    return true;
+  }
+};
+
 /**
  * Picks the live storage (spec "Storage"): the new database once its `upgraded` record exists; a fresh
  * install (no old records) goes straight to it; otherwise the old store, deleting any half-built copy.
  */
 export async function initStorage(): Promise<Mode> {
-  if (await run('meta', (s) => get('upgraded', s))) return (mode = 'new');
+  const hasNew = await mayHaveNew(); // old mode with no copy: do not create one just to find it empty
+  if (hasNew && (await run('meta', (s) => get('upgraded', s)))) return (mode = 'new');
   if ((await run('old', (s) => keys(s))).length === 0) {
     await deleteDatabase(NEW_DB); // a half-built leftover must not become live
     await run('meta', (s) => set('upgraded', { at: Date.now(), count: 0 }, s));
     mode = 'new'; // live from here: saves this session must not land in the old store
     try {
-      await deleteDatabase(OLD_DB);
+      // Re-checked while holding the old database: an old-build tab may have saved since the count.
+      await withExclusiveOld(async (db) => {
+        if ((await keys(storeOn(async () => db, 'tickets'))).length) throw new Error('Old store is not empty');
+      });
       await run('meta', (s) => set('oldRemoved', true, s));
     } catch {
       // e.g. an old-build tab holds the old database open; hasOldCopy() stays true and Settings can remove it.
     }
     return mode;
   }
-  closeNew();
-  await deleteDatabase(NEW_DB);
+  if (hasNew) {
+    closeNew();
+    await deleteDatabase(NEW_DB);
+  }
   return (mode = 'old');
 }
 
@@ -64,6 +80,9 @@ export async function __resetForTest(): Promise<void> {
   await deleteDatabase(NEW_DB);
   await deleteDatabase(OLD_DB);
 }
+
+/** For tests: sets the in-memory mode without touching any database (e.g. a second tab still on 'old'). */
+export const __setModeForTest = (m: Mode): void => { mode = m; };
 
 /** True while the old database may still exist, i.e. until "Remove old copy" has run. */
 export const hasOldCopy = async (): Promise<boolean> =>
@@ -95,6 +114,7 @@ export const getBooking = async (id: string): Promise<Booking | undefined> => {
   return t && fromStored(t);
 };
 export const saveBooking = async (t: Booking): Promise<void> => {
+  if (mode === 'new' && !t.tripId) throw new Error('Pick a trip'); // new storage shows bookings by trip only
   const stored = await toStored(t);
   return run(bookings(), (s) => set(t.id, stored, s));
 };

@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { deleteAll, deletePast, hasOldCopy, type Mode } from '../lib/storage';
   import { removeOldCopy } from '../lib/upgrade';
+  import { OldInUseError } from '../lib/idb';
   import { DEFAULT_LABELS, loadLabels, saveLabels } from '../lib/labels';
   import { todayISO } from '../lib/dates';
   import { BEFORE_MIN, DAY_BEFORE, buildIcs, downloadIcs, loadReminders, saveReminders, upcoming } from '../lib/reminders';
@@ -67,15 +68,15 @@
     if (mode === 'new') hasOldCopy().then((v) => (oldCopy = v)).catch(() => {});
   });
 
-  async function run(action: () => Promise<string>, failure = 'Could not change your bookings. Try again.') {
+  async function run(action: () => Promise<string>, failure: string | ((e: unknown) => string) = 'Could not change your bookings. Try again.') {
     notice = '';
     error = '';
     try {
       notice = await action();
       onChanged();
       readStorage().catch(() => {});
-    } catch {
-      error = failure;
+    } catch (e) {
+      error = typeof failure === 'string' ? failure : failure(e);
     }
   }
 
@@ -87,14 +88,14 @@
     });
   }
 
-  // removeOldCopy checks, recovers anything missing, then deletes, so the confirm comes first. It deletes nothing on failure.
+  // removeOldCopy checks, recovers anything missing, then deletes, so the confirm comes first.
   function removeOld() {
     if (!confirm('Remove the old copy of your bookings? Your bookings stay in the new storage.')) return;
     return run(async () => {
       const { recovered } = await removeOldCopy(currentTripId);
       oldCopy = false;
       return `Old copy removed${recovered > 0 ? `, recovered ${recovered} ${recovered === 1 ? 'booking' : 'bookings'}` : ''}`;
-    }, 'Could not remove the old copy. Nothing was deleted. Try again.');
+    }, (e) => (e instanceof OldInUseError ? e.message : 'Could not remove the old copy. Your bookings are safe.'));
   }
 
   function removeAll() {

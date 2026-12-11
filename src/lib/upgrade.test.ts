@@ -1,7 +1,7 @@
 import { del, entries, get, keys, set } from 'idb-keyval';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { NEW_DB, OLD_DB, newStore, oldStore } from './idb';
-import { __resetForTest, hasOldCopy, initStorage, listTrips, toStored, type StoredBooking } from './storage';
+import { NEW_DB, OLD_DB, OldInUseError, newStore, oldStore } from './idb';
+import { __resetForTest, __setModeForTest, hasOldCopy, initStorage, listTrips, toStored, type StoredBooking } from './storage';
 import type { Booking } from './types';
 import { removeOldCopy, upgradeStorage, UpgradeError } from './upgrade';
 
@@ -76,6 +76,15 @@ describe('upgradeStorage', () => {
     expect(await dbNames()).not.toContain(NEW_DB);
   });
 
+  it('refuses, deleting nothing, when travocket-v2 is already upgraded but this module still says old', async () => {
+    await upgradeStorage();
+    __setModeForTest('old'); // e.g. initStorage failed, or a second tab still in old mode
+    await expect(upgradeStorage()).rejects.toThrow(new UpgradeError('Storage is already upgraded. Reopen the app.'));
+    expect(await keys(newStore('bookings'))).toHaveLength(3);
+    expect(await get('upgraded', newStore('meta'))).toMatchObject({ count: 3 });
+    expect(await keys(newStore('trips'))).toHaveLength(1);
+  });
+
   it('stops when there is not enough room', async () => {
     const estimate = async () => ({ quota: 100, usage: 99 });
     await expect(upgradeStorage({ estimate })).rejects.toThrow('Not enough space: free about 1 MB and try again.');
@@ -119,6 +128,25 @@ describe('removeOldCopy', () => {
     expect(all.find((b) => b.k === 'late')!.tripId).toBe(trip.id);
     expect(changed.tripId).toBe(trip.id);
     expect(await listTrips()).toHaveLength(1);
+  });
+
+  it('deletes nothing when another connection holds the old database, not even once it closes', async () => {
+    await upgradeStorage();
+    const [trip] = await listTrips();
+    // An old build's idb-keyval connection ignores versionchange.
+    const req = indexedDB.open(OLD_DB);
+    const other = await new Promise<IDBDatabase>((r) => { req.onsuccess = () => r(req.result); });
+    await expect(removeOldCopy(trip.id)).rejects.toBeInstanceOf(OldInUseError);
+    expect(await hasOldCopy()).toBe(true);
+    // The old build writes a voucher after the failed attempt, then closes.
+    const tx = other.transaction('tickets', 'readwrite');
+    tx.objectStore('tickets').put(await toStored(make('late', '2026-12-24')), 'late');
+    await new Promise((r) => { tx.oncomplete = r; });
+    other.close();
+    await new Promise((r) => setTimeout(r, 20)); // give a queued delete every chance to fire
+    expect(await keys(newStore('meta'))).toContain('upgraded'); // a second operation, after the tick
+    expect(await dbNames()).toContain(OLD_DB);
+    expect((await keys(oldStore())).sort()).toEqual(['a', 'b', 'c', 'late']);
   });
 
   it('refuses to run before the upgrade', async () => {

@@ -1,6 +1,6 @@
-import { entries, get, keys, set, setMany } from 'idb-keyval';
+import { entries, get, keys, set, setMany, type UseStore } from 'idb-keyval';
 import { newId } from './booking';
-import { closeNew, deleteDatabase, NEW_DB, OLD_DB, openNew } from './idb';
+import { closeNew, deleteDatabase, NEW_DB, openNew, storeOn, withExclusiveOld } from './idb';
 import { initStorage, persistStorage, run, storageMode, type StoredBooking } from './storage';
 import { defaultTripName } from './trips';
 import type { Trip } from './types';
@@ -12,8 +12,8 @@ type Rec = Omit<StoredBooking, 'codes'> & { codes: (StoredBooking['codes'][numbe
 type Entry = [IDBValidKey, Rec];
 
 /** Every old record with its key, legacy Blob images read into bytes (before any transaction opens). */
-async function snapshotOld(): Promise<Entry[]> {
-  const all = await run('old', (s) => entries<IDBValidKey, StoredBooking>(s));
+async function snapshotOld(store?: UseStore): Promise<Entry[]> {
+  const all = store ? await entries<IDBValidKey, StoredBooking>(store) : await run('old', (s) => entries<IDBValidKey, StoredBooking>(s));
   return Promise.all(all.map(async ([k, b]): Promise<Entry> => [k, {
     ...b,
     codes: await Promise.all(b.codes.map(async (c) => ({
@@ -101,8 +101,23 @@ let upgrading: Promise<{ count: number }> | undefined;
 export const upgradeStorage = (opts: UpgradeOpts = {}): Promise<{ count: number }> =>
   (upgrading ??= doUpgrade(opts).finally(() => { upgrading = undefined; }));
 
+/** Read from the database itself: the in-memory mode says 'old' when init failed, or in a second tab. */
+const isUpgraded = async (): Promise<boolean> => !!(await run('meta', (s) => get('upgraded', s)));
+
+/** Throws, deleting nothing, if travocket-v2 is already the live storage. */
+async function assertNotUpgraded(): Promise<void> {
+  let upgraded: boolean;
+  try {
+    upgraded = await isUpgraded();
+  } catch (e) {
+    throw new UpgradeError('Upgrade failed. Nothing was changed.', { cause: e });
+  }
+  if (upgraded) throw new UpgradeError('Storage is already upgraded. Reopen the app.');
+}
+
 async function doUpgrade(opts: UpgradeOpts): Promise<{ count: number }> {
   if (storageMode() !== 'old') throw new UpgradeError('Storage is already upgraded.');
+  await assertNotUpgraded(); // outside the try: its cleanup deletes travocket-v2
   try {
     const old = await snapshotOld();
     const needed = old.reduce((n, [, r]) => n + r.codes.reduce((m, c) => m + c.image.buf.byteLength, 0), 0) * 1.2;
@@ -112,6 +127,7 @@ async function doUpgrade(opts: UpgradeOpts): Promise<{ count: number }> {
       throw new UpgradeError(`Not enough space: free about ${mb} MB and try again.`);
     }
     await persistStorage();
+    await assertNotUpgraded(); // again, right before the delete: another tab may have upgraded meanwhile
     await deleteDatabase(NEW_DB); // never build on top of a leftover
     const trip = newTrip(old);
     const recs = old.map(([k, r]): Entry => [k, { ...r, tripId: trip.id }]);
@@ -125,7 +141,7 @@ async function doUpgrade(opts: UpgradeOpts): Promise<{ count: number }> {
     return { count: recs.length };
   } catch (e) {
     try {
-      await deleteDatabase(NEW_DB);
+      if (!(await isUpgraded())) await deleteDatabase(NEW_DB); // never a live, upgraded one
     } catch {
       // the original failure is what the user needs to see; initStorage removes a leftover next start
     }
@@ -138,34 +154,38 @@ let removing: Promise<{ recovered: number }> | undefined;
 /**
  * Spec "Remove old copy": recover old records added or changed since the upgrade (by the digests taken
  * then), so edits and deletions made in the new database stay as the owner left them; then delete the
- * old database. Any failure throws before the old database is deleted.
+ * old database. Any failure throws before the old database is deleted (OldInUseError if another window holds it).
  */
 export const removeOldCopy = (currentTripId?: string): Promise<{ recovered: number }> =>
   (removing ??= doRemove(currentTripId).finally(() => { removing = undefined; }));
 
 async function doRemove(currentTripId?: string): Promise<{ recovered: number }> {
   if (storageMode() !== 'new') throw new Error('Upgrade storage first');
-  const known = (await run('meta', (s) => get<Record<string, string>>('oldDigests', s))) ?? {};
-  const have = new Set(await run('bookings', (s) => keys(s)));
-  const old = await snapshotOld();
-  const lost: Entry[] = [];
-  for (const [k, r] of old) {
-    if (known[String(k)] === (await digest(r))) continue;
-    if (!have.has(k)) lost.push([k, r]);
-    else { const id = newId(); lost.push([id, { ...r, id }]); } // never overwrite a booking in the new database
-  }
-  if (lost.length) {
-    const existing = currentTripId && (await run('trips', (s) => get<Trip>(currentTripId, s)));
-    const trip = existing ? undefined : newTrip(lost);
-    const tripId = existing ? currentTripId : trip!.id;
-    const recs = lost.map(([k, r]): Entry => [k, { ...r, tripId }]);
-    await copy(recs, trip);
-    await verify(recs, tripId);
-    // Recovered: a retry after a failed delete must not copy them again.
-    const now = await digests(old);
-    await run('meta', (s) => set('oldDigests', { ...known, ...now }, s));
-  }
-  await deleteDatabase(OLD_DB);
+  // Snapshot and recovery run while holding the old database, so nothing can be written to it between
+  // the snapshot and the delete; if anything fails, nothing is deleted.
+  const recovered = await withExclusiveOld(async (db) => {
+    const known = (await run('meta', (s) => get<Record<string, string>>('oldDigests', s))) ?? {};
+    const have = new Set(await run('bookings', (s) => keys(s)));
+    const old = await snapshotOld(storeOn(async () => db, 'tickets'));
+    const lost: Entry[] = [];
+    for (const [k, r] of old) {
+      if (known[String(k)] === (await digest(r))) continue;
+      if (!have.has(k)) lost.push([k, r]);
+      else { const id = newId(); lost.push([id, { ...r, id }]); } // never overwrite a booking in the new database
+    }
+    if (lost.length) {
+      const existing = currentTripId && (await run('trips', (s) => get<Trip>(currentTripId, s)));
+      const trip = existing ? undefined : newTrip(lost);
+      const tripId = existing ? currentTripId : trip!.id;
+      const recs = lost.map(([k, r]): Entry => [k, { ...r, tripId }]);
+      await copy(recs, trip);
+      await verify(recs, tripId);
+      // Recovered: a retry after a failed delete must not copy them again.
+      const now = await digests(old);
+      await run('meta', (s) => set('oldDigests', { ...known, ...now }, s));
+    }
+    return lost.length;
+  });
   await run('meta', (s) => set('oldRemoved', true, s));
-  return { recovered: lost.length };
+  return { recovered };
 }

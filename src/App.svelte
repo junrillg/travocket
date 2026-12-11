@@ -34,6 +34,8 @@
   let mode = $state<Mode>(); // unknown until initStorage has picked old or new
   let upgrading = $state(false);
   let loadError = $state(false);
+  let started = $state(false); // initStorage has resolved: nothing interactive renders before the mode is known
+  let startError = $state(false);
   // Once per page load (module flag survives remounts), never under reduced motion, gone on the first navigation.
   let intro = $state(!introPlayed && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   introPlayed = true;
@@ -99,12 +101,26 @@
     if (next.name === 'list') refresh();
   }
 
+  // Pick old or new storage before the first read. On failure show only a retry: guessing 'old' would
+  // offer an upgrade over a live travocket-v2, and saves would land where no list shows them.
+  async function start() {
+    startError = false;
+    try {
+      await initStorage();
+    } catch (e) {
+      console.error('initStorage failed', e);
+      startError = true;
+      return;
+    }
+    await refresh();
+    started = true;
+  }
+
   onMount(() => {
-    // Pick old or new storage before the first read. If that fails, stay on the old store (the default).
-    initStorage().catch((e) => console.error('initStorage failed', e)).then(refresh);
+    start();
     // A home-screen app can stay open past midnight: reload when it comes back to the front.
     const onVisible = () => {
-      if (document.visibilityState === 'visible' && view.name === 'list') refresh();
+      if (started && document.visibilityState === 'visible' && view.name === 'list') refresh();
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
@@ -113,7 +129,14 @@
 
 <!-- inert while the upgrade overlay locks the app, so nothing behind it can be focused or tapped -->
 <div inert={upgrading}>
-{#if view.name === 'list'}
+{#if startError}
+  <div class="app-shell start-error" role="alert">
+    <p>Could not open your bookings.</p>
+    <button class="primary" onclick={start}>Try again</button>
+  </div>
+{:else if !started}
+  <!-- storage is starting: nothing to tap yet -->
+{:else if view.name === 'list'}
   <BookingList
     bookings={shown}
     {loadError}
@@ -178,3 +201,14 @@
     }}
   />
 {/if}
+
+<style>
+  .start-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    text-align: center;
+  }
+</style>
