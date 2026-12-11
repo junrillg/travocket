@@ -1,14 +1,17 @@
 <script lang="ts">
   import type { Booking } from '../lib/types';
+  import type { Mode } from '../lib/storage';
   import ProviderTile from './ProviderTile.svelte';
   import { resolveProvider } from '../lib/providers';
   import { formatBookingTime } from '../lib/tz';
   import { formatDay, formatRange, groupBookings, isValidToday, nextBookingId, nowHHMM, todayISO } from '../lib/dates';
 
-  let { bookings, loadError, onRetry, onOpen, onAdd, onEdit, onSettings }: {
+  let { bookings, loadError, mode, onRetry, onUpgrade, onOpen, onAdd, onEdit, onSettings }: {
     bookings: Booking[];
     loadError: boolean;
+    mode?: Mode;
     onRetry: () => void;
+    onUpgrade: () => void;
     onOpen: (id: string) => void;
     onAdd: () => void;
     onEdit: (id: string) => void;
@@ -47,6 +50,13 @@
     <h1>Bookings</h1>
     <button class="plain" onclick={onSettings}>Settings</button>
   </header>
+
+  {#if mode === 'old'}
+    <div class="banner">
+      <p>Upgrade storage to group bookings into trips</p>
+      <button class="upgrade" onclick={onUpgrade}>Upgrade</button>
+    </div>
+  {/if}
 
   {#if loadError}
     <div class="load-error" role="alert">
@@ -223,6 +233,34 @@
   }
   .empty p {
     color: var(--color-ink-muted);
+  }
+  .banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-md);
+    font-weight: var(--weight-medium);
+  }
+  .banner p {
+    margin: 0;
+  }
+  .upgrade {
+    flex: none;
+    min-height: var(--tap-min);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--weight-bold);
+    text-align: center;
+  }
+  .upgrade:active {
+    background: var(--color-accent);
+    filter: brightness(0.85);
   }
   .load-error {
     display: flex;

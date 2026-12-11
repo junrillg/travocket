@@ -10,8 +10,11 @@
   import BookingList from './components/BookingList.svelte';
   import Settings from './components/Settings.svelte';
   import Intro from './components/Intro.svelte';
-  import { initStorage, listBookings } from './lib/storage';
-  import type { Booking } from './lib/types';
+  import UpgradeOverlay from './components/UpgradeOverlay.svelte';
+  import { initStorage, listBookings, listTrips, storageMode, type Mode } from './lib/storage';
+  import { pickCurrentTrip } from './lib/trips';
+  import { nowHHMM, todayISO } from './lib/dates';
+  import type { Booking, Trip } from './lib/types';
 
   type View =
     | { name: 'list' }
@@ -21,6 +24,10 @@
 
   let view = $state<View>({ name: 'list' });
   let bookings = $state<Booking[]>([]);
+  let trips = $state<Trip[]>([]);
+  let tripId = $state<string>();
+  let mode = $state<Mode>(); // unknown until initStorage has picked old or new
+  let upgrading = $state(false);
   let loadError = $state(false);
   // Once per page load (module flag survives remounts), never under reduced motion, gone on the first navigation.
   let intro = $state(!introPlayed && !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -29,6 +36,10 @@
   async function refresh() {
     try {
       bookings = await listBookings();
+      trips = await listTrips();
+      mode = storageMode();
+      // Task 6 builds the trip UI; until then the list still shows every booking.
+      if (!tripId || !trips.some((t) => t.id === tripId)) tripId = pickCurrentTrip(trips, bookings, todayISO(), nowHHMM());
       loadError = false;
     } catch {
       loadError = true; // keep the last good list
@@ -57,7 +68,9 @@
   <BookingList
     {bookings}
     {loadError}
+    {mode}
     onRetry={refresh}
+    onUpgrade={() => (upgrading = true)}
     onOpen={(id) => go({ name: 'viewer', id })}
     onAdd={() => go({ name: 'form' })}
     onEdit={(id) => go({ name: 'form', id })}
@@ -72,7 +85,16 @@
     <QrViewer id={view.id} onClose={() => go({ name: 'list' })} />
   {/key}
 {:else}
-  <Settings {bookings} onClose={() => go({ name: 'list' })} onChanged={refresh} />
+  <Settings {bookings} {mode} currentTripId={tripId} onUpgrade={() => (upgrading = true)} onClose={() => go({ name: 'list' })} onChanged={refresh} />
 {/if}
 
 {#if intro}<Intro onDone={() => (intro = false)} />{/if}
+
+{#if upgrading}
+  <UpgradeOverlay
+    onClose={() => {
+      upgrading = false;
+      go({ name: 'list' }); // reloads in the new storage when the upgrade succeeded
+    }}
+  />
+{/if}

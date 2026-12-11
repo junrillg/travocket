@@ -3,7 +3,7 @@ import { isPast } from './dates';
 import { closeNew, closeOld, deleteDatabase, NEW_DB, newStore, OLD_DB, oldStore } from './idb';
 import type { Code, Booking, Trip } from './types';
 
-type Mode = 'old' | 'new';
+export type Mode = 'old' | 'new';
 type Target = 'old' | 'bookings' | 'trips' | 'meta';
 
 // 'old' until initStorage says otherwise, so the old store is used exactly as before.
