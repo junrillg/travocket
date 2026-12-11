@@ -4,15 +4,18 @@
 </script>
 
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import BookingForm from './components/BookingForm.svelte';
   import QrViewer from './components/QrViewer.svelte';
   import BookingList from './components/BookingList.svelte';
   import Settings from './components/Settings.svelte';
   import Intro from './components/Intro.svelte';
   import UpgradeOverlay from './components/UpgradeOverlay.svelte';
-  import { initStorage, listBookings, listTrips, storageMode, type Mode } from './lib/storage';
-  import { pickCurrentTrip } from './lib/trips';
+  import TripDialog from './components/TripDialog.svelte';
+  import DeleteTripDialog from './components/DeleteTripDialog.svelte';
+  import { deleteTrip, initStorage, listBookings, listTrips, saveTrip, storageMode, type Mode } from './lib/storage';
+  import { pickCurrentTrip, tripBookings } from './lib/trips';
+  import { newId } from './lib/booking';
   import { nowHHMM, todayISO } from './lib/dates';
   import type { Booking, Trip } from './lib/types';
 
@@ -25,7 +28,9 @@
   let view = $state<View>({ name: 'list' });
   let bookings = $state<Booking[]>([]);
   let trips = $state<Trip[]>([]);
-  let tripId = $state<string>();
+  let tripId = $state<string>(); // in memory only: a hand-picked trip lasts until the next cold start
+  let tripDialog = $state<'new' | 'edit'>();
+  let deleting = $state(false);
   let mode = $state<Mode>(); // unknown until initStorage has picked old or new
   let upgrading = $state(false);
   let loadError = $state(false);
@@ -38,12 +43,52 @@
       bookings = await listBookings();
       trips = await listTrips();
       mode = storageMode();
-      // Task 6 builds the trip UI; until then the list still shows every booking.
       if (!tripId || !trips.some((t) => t.id === tripId)) tripId = pickCurrentTrip(trips, bookings, todayISO(), nowHHMM());
       loadError = false;
     } catch {
       loadError = true; // keep the last good list
     }
+  }
+
+  // New storage shows only the current trip; old storage shows everything, as before trips.
+  const shown = $derived(mode === 'new' && tripId ? tripBookings(bookings, tripId) : bookings);
+  const currentTrip = $derived(trips.find((t) => t.id === tripId));
+
+  async function saveTripName(name: string) {
+    try {
+      if (tripDialog === 'edit' && currentTrip) {
+        await saveTrip({ ...$state.snapshot(currentTrip), name });
+      } else {
+        const id = newId();
+        await saveTrip({ id, name, createdAt: Date.now() });
+        tripId = id; // switch to the new trip
+      }
+      tripDialog = undefined;
+    } catch {
+      alert('Could not save the trip. Try again.');
+    }
+    refresh();
+  }
+
+  // From the rename dialog: an empty trip gets a plain confirm, one with bookings the sum dialog.
+  async function askDelete() {
+    tripDialog = undefined;
+    await tick(); // close the rename dialog before a native confirm opens
+    if (!currentTrip) return;
+    if (shown.length > 0) deleting = true;
+    else if (confirm(`Delete '${currentTrip.name}'?`)) removeTrip();
+  }
+
+  async function removeTrip() {
+    deleting = false;
+    if (!tripId) return;
+    try {
+      await deleteTrip(tripId);
+      tripId = undefined; // refresh picks the current trip again from what is left
+    } catch {
+      alert('Could not delete the trip. Try again.');
+    }
+    refresh();
   }
 
   function go(next: View) {
@@ -64,11 +109,18 @@
   });
 </script>
 
+<!-- inert while the upgrade overlay locks the app, so nothing behind it can be focused or tapped -->
+<div inert={upgrading}>
 {#if view.name === 'list'}
   <BookingList
-    {bookings}
+    bookings={shown}
     {loadError}
     {mode}
+    {trips}
+    {tripId}
+    onSelectTrip={(id) => (tripId = id)}
+    onNewTrip={() => (tripDialog = 'new')}
+    onEditTrip={() => (tripDialog = 'edit')}
     onRetry={refresh}
     onUpgrade={() => (upgrading = true)}
     onOpen={(id) => go({ name: 'viewer', id })}
@@ -89,6 +141,23 @@
 {/if}
 
 {#if intro}<Intro onDone={() => (intro = false)} />{/if}
+</div>
+
+{#if tripDialog === 'new'}
+  <TripDialog onSave={saveTripName} onClose={() => (tripDialog = undefined)} />
+{:else if tripDialog === 'edit' && currentTrip}
+  <TripDialog trip={currentTrip} onSave={saveTripName} onDelete={askDelete} onClose={() => (tripDialog = undefined)} />
+{/if}
+
+{#if deleting && currentTrip}
+  <DeleteTripDialog
+    name={currentTrip.name}
+    bookings={shown.length}
+    vouchers={shown.reduce((n, b) => n + b.codes.length, 0)}
+    onDelete={removeTrip}
+    onClose={() => (deleting = false)}
+  />
+{/if}
 
 {#if upgrading}
   <UpgradeOverlay

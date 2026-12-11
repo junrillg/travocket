@@ -45,3 +45,9 @@ export function mathQuestion(rand: () => number = Math.random): { a: number; b: 
   const b = 2 + Math.floor(rand() * 8);
   return { a, b, answer: a + b };
 }
+
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+
+/** Delete-trip dialog copy (spec "Delete trip"). */
+export const deleteTripMessage = (name: string, bookings: number, vouchers: number): string =>
+  `This deletes '${name}' and its ${count(bookings, 'booking')}, including ${count(vouchers, 'voucher')}. This can't be undone.`;

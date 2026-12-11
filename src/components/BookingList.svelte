@@ -1,15 +1,21 @@
 <script lang="ts">
-  import type { Booking } from '../lib/types';
+  import type { Booking, Trip } from '../lib/types';
   import type { Mode } from '../lib/storage';
   import ProviderTile from './ProviderTile.svelte';
+  import TripSwitcher from './TripSwitcher.svelte';
   import { resolveProvider } from '../lib/providers';
   import { formatBookingTime } from '../lib/tz';
   import { formatDay, formatRange, groupBookings, isValidToday, nextBookingId, nowHHMM, todayISO } from '../lib/dates';
 
-  let { bookings, loadError, mode, onRetry, onUpgrade, onOpen, onAdd, onEdit, onSettings }: {
-    bookings: Booking[];
+  let { bookings, loadError, mode, trips, tripId, onRetry, onUpgrade, onOpen, onAdd, onEdit, onSettings, onSelectTrip, onNewTrip, onEditTrip }: {
+    bookings: Booking[]; // in new storage: only the current trip's
     loadError: boolean;
     mode?: Mode;
+    trips: Trip[];
+    tripId?: string;
+    onSelectTrip: (id: string) => void;
+    onNewTrip: () => void;
+    onEditTrip: () => void;
     onRetry: () => void;
     onUpgrade: () => void;
     onOpen: (id: string) => void;
@@ -47,7 +53,11 @@
 
 <div class="app-shell">
   <header>
-    <h1>Bookings</h1>
+    {#if mode === 'new' && tripId}
+      <TripSwitcher {trips} {tripId} onSelect={onSelectTrip} onNew={onNewTrip} onEdit={onEditTrip} />
+    {:else}
+      <h1>Bookings</h1>
+    {/if}
     <button class="plain" onclick={onSettings}>Settings</button>
   </header>
 
@@ -65,7 +75,9 @@
     </div>
   {/if}
 
-  {#if bookings.length === 0 && !loadError}
+  {#if mode === 'new' && !tripId}
+    {#if !loadError}<button class="primary create" onclick={onNewTrip}>Create a trip</button>{/if}
+  {:else if bookings.length === 0 && !loadError}
     <section class="empty">
       <h2>No bookings yet</h2>
       <p>Add a booking and its voucher QR codes. It stays on this phone and works offline.</p>
@@ -199,6 +211,7 @@
     border-left: 1px solid var(--color-border);
   }
   .plain {
+    flex: none; /* a long trip name wraps instead of squeezing Settings */
     padding: 0 var(--space-3);
     border-radius: var(--radius-md);
     color: var(--color-accent);
@@ -221,6 +234,13 @@
     display: block;
     width: 100%;
     margin-top: var(--space-5);
+  }
+  .create {
+    display: block;
+    width: 100%;
+    min-height: calc(var(--tap-primary) * 2);
+    margin-top: var(--space-6);
+    font-size: var(--text-lg);
   }
   .empty {
     display: grid;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultTripName, mathQuestion, pickCurrentTrip, tripBookings } from './trips';
+import { defaultTripName, deleteTripMessage, mathQuestion, pickCurrentTrip, tripBookings } from './trips';
 import type { Booking, Trip } from './types';
 
 const bk = (tripId: string | undefined, startDate: string, o: Partial<Booking> = {}): Booking =>
@@ -62,5 +62,14 @@ describe('tripBookings', () => {
   it('filters by tripId', () => {
     const x = bk('A', '2026-12-01'), y = bk('B', '2026-12-02');
     expect(tripBookings([x, y, bk(undefined, '2026-12-03')], 'A')).toEqual([x]);
+  });
+});
+
+describe('deleteTripMessage', () => {
+  it('states bookings and vouchers', () => {
+    expect(deleteTripMessage('Japan', 7, 12)).toBe("This deletes 'Japan' and its 7 bookings, including 12 vouchers. This can't be undone.");
+  });
+  it('uses the singular for one', () => {
+    expect(deleteTripMessage('Japan', 1, 1)).toBe("This deletes 'Japan' and its 1 booking, including 1 voucher. This can't be undone.");
   });
 });

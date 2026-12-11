@@ -61,6 +61,9 @@
 
   onMount(() => {
     readStorage().catch(() => {}); // storage info is optional: hide it if the browser refuses
+  });
+  // Re-check whenever the mode changes (it is undefined until storage has started, and flips on upgrade).
+  $effect(() => {
     if (mode === 'new') hasOldCopy().then((v) => (oldCopy = v)).catch(() => {});
   });
 
@@ -95,10 +98,11 @@
   }
 
   function removeAll() {
-    if (!confirm('Delete ALL bookings from this phone? This cannot be undone.')) return;
+    const trips = mode === 'new' ? ' and all trips' : '';
+    if (!confirm(`Delete ALL bookings${trips} from this phone? This cannot be undone.`)) return;
     return run(async () => {
       await deleteAll();
-      return 'All bookings deleted';
+      return `All bookings${trips} deleted`;
     });
   }
 </script>
@@ -154,8 +158,8 @@
 
   <section>
     <h2>Bookings</h2>
-    <button class="secondary" onclick={clearPast}>Clear past bookings</button>
-    <button class="danger" onclick={removeAll}>Delete all bookings</button>
+    <button class="secondary" onclick={clearPast}>{mode === 'new' ? 'Clear past bookings from all trips' : 'Clear past bookings'}</button>
+    <button class="danger" onclick={removeAll}>{mode === 'new' ? 'Delete all bookings from all trips' : 'Delete all bookings'}</button>
   </section>
 
   <section>
