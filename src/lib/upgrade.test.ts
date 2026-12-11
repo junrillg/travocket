@@ -1,4 +1,4 @@
-import { entries, get, keys, set } from 'idb-keyval';
+import { del, entries, get, keys, set } from 'idb-keyval';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NEW_DB, OLD_DB, newStore, oldStore } from './idb';
 import { __resetForTest, hasOldCopy, initStorage, listTrips, toStored, type StoredBooking } from './storage';
@@ -34,6 +34,13 @@ describe('upgradeStorage', () => {
     const b = (await get<StoredBooking>('b', newStore('bookings')))!;
     expect(b.codes.map(bytes)).toEqual(['b-bytes-0', 'b-bytes-1']);
     expect(await keys(oldStore())).toHaveLength(3);
+  });
+
+  it('joins a second call made while the first is running', async () => {
+    const [x, y] = await Promise.all([upgradeStorage(), upgradeStorage()]);
+    expect(x).toEqual({ count: 3 });
+    expect(y).toBe(x);
+    expect(await keys(newStore('bookings'))).toHaveLength(3);
   });
 
   it('copies a legacy Blob record as bytes', async () => {
@@ -87,16 +94,31 @@ describe('removeOldCopy', () => {
     expect(await hasOldCopy()).toBe(false);
   });
 
-  it('copies an old record that differs as a new booking, keeping the edited one', async () => {
+  it('leaves bookings edited or deleted in the new database as the owner left them', async () => {
     await upgradeStorage();
-    const edited = (await get<StoredBooking>('a', newStore('bookings')))!;
-    await set('a', { ...edited, title: 'Edited' }, newStore('bookings'));
-    expect(await removeOldCopy()).toEqual({ recovered: 1 });
+    const a = (await get<StoredBooking>('a', newStore('bookings')))!;
+    await set('a', { ...a, title: 'Edited' }, newStore('bookings'));
+    await del('c', newStore('bookings'));
+    expect(await removeOldCopy(a.tripId)).toEqual({ recovered: 0 });
     const all = (await entries<string, StoredBooking>(newStore('bookings'))).map(([, b]) => b);
-    expect(all).toHaveLength(4);
+    expect(all.map((b) => b.id).sort()).toEqual(['a', 'b']);
     expect(all.find((b) => b.id === 'a')!.title).toBe('Edited');
-    const copy = all.find((b) => b.id !== 'a' && b.title === 'Booking a')!;
-    expect((await listTrips()).find((t) => t.id === copy.tripId)!.name).toBe('December 2026 Trip');
+  });
+
+  it('recovers new and changed old records into the current trip, a changed one under a fresh id', async () => {
+    await upgradeStorage();
+    const [trip] = await listTrips();
+    await seed(make('late', '2026-12-24'), { ...make('a', '2026-12-20'), title: 'Changed in old build' });
+    expect(await removeOldCopy(trip.id)).toEqual({ recovered: 2 });
+    const all = (await entries<string, StoredBooking>(newStore('bookings'))).map(([k, b]) => ({ k, ...b }));
+    expect(all).toHaveLength(5);
+    expect(all.find((b) => b.k === 'a')!.title).toBe('Booking a');
+    const changed = all.find((b) => b.title === 'Changed in old build')!;
+    expect(changed.k).not.toBe('a');
+    expect(changed.id).toBe(changed.k);
+    expect(all.find((b) => b.k === 'late')!.tripId).toBe(trip.id);
+    expect(changed.tripId).toBe(trip.id);
+    expect(await listTrips()).toHaveLength(1);
   });
 
   it('refuses to run before the upgrade', async () => {

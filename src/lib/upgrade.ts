@@ -1,7 +1,7 @@
-import { entries, get, set } from 'idb-keyval';
+import { entries, get, keys, set, setMany } from 'idb-keyval';
 import { newId } from './booking';
-import { closeNew, deleteDatabase, NEW_DB, newStore, OLD_DB, oldStore, openNew } from './idb';
-import { initStorage, persistStorage, storageMode, type StoredBooking } from './storage';
+import { closeNew, deleteDatabase, NEW_DB, OLD_DB, openNew } from './idb';
+import { initStorage, persistStorage, run, storageMode, type StoredBooking } from './storage';
 import { defaultTripName } from './trips';
 import type { Trip } from './types';
 
@@ -9,11 +9,12 @@ export class UpgradeError extends Error {}
 
 type Image = { buf: ArrayBuffer; type: string };
 type Rec = Omit<StoredBooking, 'codes'> & { codes: (StoredBooking['codes'][number] & { image: Image })[] };
+type Entry = [IDBValidKey, Rec];
 
 /** Every old record with its key, legacy Blob images read into bytes (before any transaction opens). */
-async function snapshotOld(): Promise<[IDBValidKey, Rec][]> {
-  const all = await entries<IDBValidKey, StoredBooking>(oldStore());
-  return Promise.all(all.map(async ([k, b]): Promise<[IDBValidKey, Rec]> => [k, {
+async function snapshotOld(): Promise<Entry[]> {
+  const all = await run('old', (s) => entries<IDBValidKey, StoredBooking>(s));
+  return Promise.all(all.map(async ([k, b]): Promise<Entry> => [k, {
     ...b,
     codes: await Promise.all(b.codes.map(async (c) => ({
       ...c,
@@ -22,33 +23,27 @@ async function snapshotOld(): Promise<[IDBValidKey, Rec][]> {
   }]));
 }
 
-/** Deep equality for structured-clone plain data; a missing key equals `undefined`. */
-function same(a: unknown, b: unknown): boolean {
-  if (a === b || (a !== a && b !== b)) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b || Array.isArray(a) !== Array.isArray(b)) return false;
-  const x = a as Record<string, unknown>, y = b as Record<string, unknown>;
-  return [...new Set([...Object.keys(x), ...Object.keys(y)])].every((k) => same(x[k], y[k]));
+const sha = async (buf: BufferSource) =>
+  [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/** Sorted keys, so equal data gives equal JSON. JSON drops undefined props: a missing key equals undefined. */
+const canon = (v: unknown): unknown =>
+  Array.isArray(v) ? v.map(canon)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon((v as Record<string, unknown>)[k])]))
+      : v;
+
+/** SHA-256 of a booking's canonical form: every field and voucher field, each image as type + SHA-256 of its bytes. */
+async function digest(r: Rec): Promise<string> {
+  const codes = await Promise.all(r.codes.map(async ({ image, ...c }) => ({ ...c, image: { type: image.type, sha: await sha(image.buf) } })));
+  return sha(new TextEncoder().encode(JSON.stringify(canon({ ...r, codes }))));
 }
 
-const sha = async (buf: ArrayBuffer) => new Uint8Array(await crypto.subtle.digest('SHA-256', buf)).join();
-
-/** Same booking: every field but codes/tripId deep-equal, vouchers matching in order, image type and SHA-256. */
-async function matches(want: Rec, got: StoredBooking | undefined): Promise<boolean> {
-  if (!got || !Array.isArray(got.codes) || got.codes.length !== want.codes.length) return false;
-  const { codes: _a, tripId: _b, ...w } = want;
-  const { codes: _c, tripId: _d, ...g } = got;
-  if (!same(w, g)) return false;
-  for (const [i, c] of want.codes.entries()) {
-    const d = got.codes[i];
-    if (d.id !== c.id || d.label !== c.label || d.link !== c.link) return false;
-    if (d.image instanceof Blob || d.image?.type !== c.image.type) return false;
-    if (!(d.image.buf instanceof ArrayBuffer) || (await sha(d.image.buf)) !== (await sha(c.image.buf))) return false;
-  }
-  return true;
-}
+const isBytes = (b: StoredBooking): b is Rec =>
+  Array.isArray(b.codes) && b.codes.every((c) => !(c.image instanceof Blob) && c.image?.buf instanceof ArrayBuffer);
 
 /** Writes the records (and a new trip, if given) in one readwrite transaction and waits for it to commit. */
-async function copy(recs: [IDBValidKey, Rec][], trip?: Trip): Promise<void> {
+async function copy(recs: Entry[], trip?: Trip): Promise<void> {
   const tx = (await openNew()).transaction(['bookings', 'trips'], 'readwrite');
   const done = new Promise<void>((resolve, reject) => {
     tx.oncomplete = () => resolve();
@@ -66,39 +61,47 @@ async function copy(recs: [IDBValidKey, Rec][], trip?: Trip): Promise<void> {
   await done;
 }
 
-/** Reads the copies back on a fresh connection; throws on the first one that does not match. */
-async function verify(recs: [IDBValidKey, Rec][], tripId: string, total?: number): Promise<void> {
+/** Reads the copies back on a fresh connection; throws on the first one whose canonical digest differs. */
+async function verify(recs: Entry[], tripId: string, total?: number): Promise<void> {
   closeNew();
   await openNew();
-  const got = new Map(await entries<IDBValidKey, StoredBooking>(newStore('bookings')));
+  const got = new Map(await run('bookings', (s) => entries<IDBValidKey, StoredBooking>(s)));
   for (const [k, r] of recs) {
     const g = got.get(k);
-    if (g?.tripId !== tripId || !(await matches(r, g))) {
+    if (!g || g.tripId !== tripId || !isBytes(g) || (await digest(g)) !== (await digest(r))) {
       throw new UpgradeError(`Check failed on "${r.title}". Nothing was changed.`);
     }
   }
-  if ((total !== undefined && got.size !== total) || !(await get(tripId, newStore('trips')))) {
+  if ((total !== undefined && got.size !== total) || !(await run('trips', (s) => get(tripId, s)))) {
     throw new UpgradeError('Check failed. Nothing was changed.');
   }
 }
 
-const earliest = (recs: [IDBValidKey, Rec][]) =>
-  defaultTripName(recs.map(([, r]) => r.startDate).sort()[0] ?? new Date());
-
-const newTrip = (recs: [IDBValidKey, Rec][]): Trip => ({ id: newId(), name: earliest(recs), createdAt: Date.now() });
+const newTrip = (recs: Entry[]): Trip => ({
+  id: newId(),
+  name: defaultTripName(recs.map(([, r]) => r.startDate).sort()[0] ?? new Date()),
+  createdAt: Date.now(),
+});
 
 const browserEstimate = async () =>
   typeof navigator === 'undefined' ? undefined : navigator.storage?.estimate?.();
 
+/** Digest per old key, as the old record was at upgrade time: "Remove old copy" recovers only what changed since. */
+const digests = async (old: Entry[]): Promise<Record<string, string>> =>
+  Object.fromEntries(await Promise.all(old.map(async ([k, r]) => [String(k), await digest(r)])));
+
+type UpgradeOpts = { estimate?: () => Promise<StorageEstimate | undefined>; beforeVerify?: () => Promise<void> };
+let upgrading: Promise<{ count: number }> | undefined;
+
 /**
  * Spec "Upgrade storage": copy every old booking into travocket-v2 under one new trip, verify byte for
  * byte on a fresh connection, then switch. The old database is only read. On any failure the new
- * database is deleted and the app stays on the old store.
+ * database is deleted and the app stays on the old store. A second call while one runs joins it.
  */
-export async function upgradeStorage(opts: {
-  estimate?: () => Promise<StorageEstimate | undefined>;
-  beforeVerify?: () => Promise<void>;
-} = {}): Promise<{ count: number }> {
+export const upgradeStorage = (opts: UpgradeOpts = {}): Promise<{ count: number }> =>
+  (upgrading ??= doUpgrade(opts).finally(() => { upgrading = undefined; }));
+
+async function doUpgrade(opts: UpgradeOpts): Promise<{ count: number }> {
   if (storageMode() !== 'old') throw new UpgradeError('Storage is already upgraded.');
   try {
     const old = await snapshotOld();
@@ -111,11 +114,13 @@ export async function upgradeStorage(opts: {
     await persistStorage();
     await deleteDatabase(NEW_DB); // never build on top of a leftover
     const trip = newTrip(old);
-    const recs = old.map(([k, r]): [IDBValidKey, Rec] => [k, { ...r, tripId: trip.id }]);
+    const recs = old.map(([k, r]): Entry => [k, { ...r, tripId: trip.id }]);
     await copy(recs, trip);
     await opts.beforeVerify?.();
     await verify(recs, trip.id, recs.length);
-    await set('upgraded', { at: Date.now(), count: recs.length }, newStore('meta'));
+    const oldDigests = await digests(old);
+    // One transaction: 'upgraded' never exists without 'oldDigests'.
+    await run('meta', (s) => setMany([['oldDigests', oldDigests], ['upgraded', { at: Date.now(), count: recs.length }]], s));
     await initStorage(); // finds 'upgraded': mode becomes 'new'
     return { count: recs.length };
   } catch (e) {
@@ -128,32 +133,39 @@ export async function upgradeStorage(opts: {
   }
 }
 
+let removing: Promise<{ recovered: number }> | undefined;
+
 /**
- * Spec "Remove old copy": recover any old record missing from, or different to, the new database, then
- * delete the old database. A differing record is copied as a new booking so an edit made since the
- * upgrade is never overwritten. Any failure throws before the old database is deleted.
+ * Spec "Remove old copy": recover old records added or changed since the upgrade (by the digests taken
+ * then), so edits and deletions made in the new database stay as the owner left them; then delete the
+ * old database. Any failure throws before the old database is deleted.
  */
-export async function removeOldCopy(currentTripId?: string): Promise<{ recovered: number }> {
+export const removeOldCopy = (currentTripId?: string): Promise<{ recovered: number }> =>
+  (removing ??= doRemove(currentTripId).finally(() => { removing = undefined; }));
+
+async function doRemove(currentTripId?: string): Promise<{ recovered: number }> {
   if (storageMode() !== 'new') throw new Error('Upgrade storage first');
-  const current = new Map(await entries<IDBValidKey, StoredBooking>(newStore('bookings')));
-  const lost: [IDBValidKey, Rec][] = [];
-  for (const [k, r] of await snapshotOld()) {
-    const g = current.get(k);
-    if (!g) lost.push([k, r]);
-    else if (!(await matches(r, g))) {
-      const id = newId();
-      lost.push([id, { ...r, id }]);
-    }
+  const known = (await run('meta', (s) => get<Record<string, string>>('oldDigests', s))) ?? {};
+  const have = new Set(await run('bookings', (s) => keys(s)));
+  const old = await snapshotOld();
+  const lost: Entry[] = [];
+  for (const [k, r] of old) {
+    if (known[String(k)] === (await digest(r))) continue;
+    if (!have.has(k)) lost.push([k, r]);
+    else { const id = newId(); lost.push([id, { ...r, id }]); } // never overwrite a booking in the new database
   }
   if (lost.length) {
-    const existing = currentTripId && (await get<Trip>(currentTripId, newStore('trips')));
+    const existing = currentTripId && (await run('trips', (s) => get<Trip>(currentTripId, s)));
     const trip = existing ? undefined : newTrip(lost);
     const tripId = existing ? currentTripId : trip!.id;
-    const recs = lost.map(([k, r]): [IDBValidKey, Rec] => [k, { ...r, tripId }]);
+    const recs = lost.map(([k, r]): Entry => [k, { ...r, tripId }]);
     await copy(recs, trip);
     await verify(recs, tripId);
+    // Recovered: a retry after a failed delete must not copy them again.
+    const now = await digests(old);
+    await run('meta', (s) => set('oldDigests', { ...known, ...now }, s));
   }
   await deleteDatabase(OLD_DB);
-  await set('oldRemoved', true, newStore('meta'));
+  await run('meta', (s) => set('oldRemoved', true, s));
   return { recovered: lost.length };
 }

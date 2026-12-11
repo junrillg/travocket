@@ -21,7 +21,7 @@ const storeFor = (t: Target): UseStore => (t === 'old' ? oldStore() : newStore(t
  * iOS can drop a backgrounded page's IndexedDB connection, and a cached connection would then fail
  * every later call until a cold start. On failure, drop the connection and retry once on a fresh one.
  */
-async function run<T>(t: Target, op: (s: UseStore) => Promise<T>): Promise<T> {
+export async function run<T>(t: Target, op: (s: UseStore) => Promise<T>): Promise<T> {
   const s = override ?? storeFor(t);
   override = undefined;
   try {
