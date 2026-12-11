@@ -30,8 +30,14 @@ Success: the right QR is on screen within a couple of seconds at the gate, with 
 
 ## Capabilities and Constraints
 
-- Four screens: date-grouped list (valid-today highlight, collapsed Past), add/edit form
-  with provider picker and crop step, full-screen QR viewer, settings (appearance, cleanup).
+- Four screens: date-grouped list for the current trip (trip switcher in the header,
+  valid-today highlight, collapsed Past), add/edit form with provider picker, trip picker and crop
+  step, full-screen QR viewer, settings (appearance, cleanup, storage upgrade).
+- Trips: many per phone, each a name only. The app opens on the trip with a booking valid today,
+  else the soonest upcoming one. Trips can be added, renamed and deleted; deleting one with bookings
+  needs a typed answer to a small sum. Trips need the one-time storage upgrade the owner starts from
+  the list or Settings, which copies and verifies every booking before switching, and keeps the old
+  copy until the owner removes it.
 - iOS Safari / home-screen PWA only. No brightness control from the web; the user raises it.
 - System fonts only, no external fonts, images or CDNs. Nothing leaves the phone.
 - Providers show a tile next to their name. Booking platforms (Klook, KKday, Trip.com, Agoda,

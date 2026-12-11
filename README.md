@@ -15,9 +15,9 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-list.png" width="240" alt="Bookings list in the light theme, grouped by day: two bookings valid today, one marked Next, then tomorrow and later dates, each with a coloured provider tile">
+  <img src="assets/screenshot-list.png" width="240" alt="The December 2026 Trip in the light theme, with the trip name as a switcher at the top and its bookings grouped by day: two valid today, one marked Next, then tomorrow and later dates, each with a coloured provider tile">
   &nbsp;
-  <img src="assets/screenshot-list-dark.png" width="240" alt="The same bookings list in the dark theme, with a light sky-blue accent">
+  <img src="assets/screenshot-list-dark.png" width="240" alt="The same trip in the dark theme, with a light sky-blue accent">
   &nbsp;
   <img src="assets/screenshot-qr.png" width="240" alt="Full-screen voucher QR code on white, with the booking title and Booking no. KL-48213 in the header, the voucher labelled Adult, an Open voucher link button, Adult and Child voucher chips and a 1 / 2 counter">
 </p>
@@ -33,6 +33,7 @@ the QR code, in a date-ordered list on the phone itself.
 
 | | |
 |---|---|
+| **Trips** | Group bookings into trips, such as one per holiday. The app opens on the current trip, and the trip name at the top switches between them. Trips can be added, renamed and deleted, and a booking can move to another trip. Deleting a trip with bookings asks you to answer a small sum first. |
 | **Date-ordered list** | Bookings grouped by date, upcoming first. Bookings valid today are highlighted. Past bookings collapse into their own section. |
 | **Full-screen QR** | One tap shows the code as large as it fits, centred on pure white, in light and dark mode. The screen stays awake while it's open, where iOS supports it. |
 | **Several vouchers per booking** | Swipe between vouchers, or tap a voucher's button to jump straight to it. Each voucher can have a label such as "Adult" or "Child" (quick-pick labels, editable in Settings), and its own link that opens from the viewer. |
@@ -43,7 +44,7 @@ the QR code, in a date-ordered list on the phone itself.
 | **Provider icons** | Pick a booking platform (original monogram tiles in brand-like colours, no copied logos), a transport type, or your own name with one of ~45 travel icons and a colour. |
 | **Light, dark or system** | Settings > Appearance. The choice stays on the phone; QR codes always show on white. |
 | **Launch splash** | The bear on the app's light or dark ground while it opens from the Home Screen, then a short intro that never blocks a tap and is skipped when Reduce Motion is on. Launch images come from `node scripts/splash.mjs`. |
-| **Free the space** | Settings has "Clear past bookings" and "Delete all bookings". |
+| **Free the space** | Settings has "Clear past bookings from all trips" and "Delete all bookings from all trips". After a storage upgrade, "Remove old copy" frees the space the pre-upgrade copy uses. |
 
 It's built for iOS Safari and the Home Screen only. There are no accounts, no sync and no backend.
 
@@ -75,8 +76,13 @@ flowchart LR
   SW[Service worker precache] -.-> D
 ```
 
-A Vite + Svelte 5 + TypeScript single-page app. Bookings, including the cropped images, are stored in
-IndexedDB through `idb-keyval` ([`src/lib/storage.ts`](src/lib/storage.ts)). `vite-plugin-pwa`
+A Vite + Svelte 5 + TypeScript single-page app. Bookings and trips, including the cropped images, are
+stored in the `travocket-v2` IndexedDB database ([`src/lib/storage.ts`](src/lib/storage.ts)). Phones
+that used Travocket before trips keep their bookings in the old `travocket` database until you
+tap **Upgrade storage** (on the list, or in Settings). The upgrade copies every booking into the new
+database, checks each one byte for byte, and only then switches over; if anything fails, the new copy
+is deleted and the app stays on the old one. The old copy is kept until you remove it in Settings
+([`src/lib/upgrade.ts`](src/lib/upgrade.ts)). `vite-plugin-pwa`
 generates the manifest and a service worker that precaches the whole app, so it opens with no
 network once installed ([`vite.config.ts`](vite.config.ts)). When it runs from the Home Screen it asks
 iOS to keep its storage persistent.
@@ -89,7 +95,8 @@ Design notes live in [`PRODUCT.md`](PRODUCT.md), [`DESIGN.md`](DESIGN.md) and
 - All data stays in IndexedDB on the phone. Nothing is uploaded anywhere: no analytics, no error
   reporting, no third-party fonts or CDNs.
 - The Content-Security-Policy in [`public/_headers`](public/_headers) only allows the app's own origin.
-- Deleting the app from the Home Screen removes its data, as does "Delete all bookings" in Settings.
+- Deleting the app from the Home Screen removes its data, as does "Delete all bookings from all trips"
+  in Settings, which also deletes every trip.
   There's no backup or export, so a deleted booking is gone.
 
 ## Deploy

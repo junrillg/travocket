@@ -52,7 +52,7 @@
       <div class="hero-art">
         <img class="art back" src={heroBack} alt="" />
         <div class="hero-phone">
-          {@render phone(listShot, 'The Travocket bookings list: two bookings valid today, one marked Next, then tomorrow and later dates', '#f2f9fe')}
+          {@render phone(listShot, 'The Travocket bookings list for a December 2026 trip: two bookings valid today, one marked Next, then tomorrow and later dates', '#f2f9fe')}
         </div>
         <img class="art" src={heroPocket} alt="" />
       </div>
