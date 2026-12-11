@@ -153,7 +153,7 @@
       </select>
     </label>
     <p class="muted">Alerts on the events Travocket adds to your Calendar. Bookings without a time only get the day-before alert. Add a booking again after you edit it.</p>
-    <button class="secondary" onclick={addAll} disabled={due.length === 0}>Add all upcoming bookings to Calendar</button>
+    <button class="secondary" onclick={addAll} disabled={due.length === 0}>{mode === 'new' ? 'Add all upcoming bookings from all trips to Calendar' : 'Add all upcoming bookings to Calendar'}</button>
   </section>
 
   <section>

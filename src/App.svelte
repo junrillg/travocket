@@ -55,19 +55,21 @@
   const currentTrip = $derived(trips.find((t) => t.id === tripId));
 
   async function saveTripName(name: string) {
+    let newTripId: string | undefined;
     try {
       if (tripDialog === 'edit' && currentTrip) {
         await saveTrip({ ...$state.snapshot(currentTrip), name });
       } else {
         const id = newId();
         await saveTrip({ id, name, createdAt: Date.now() });
-        tripId = id; // switch to the new trip
+        newTripId = id;
       }
       tripDialog = undefined;
     } catch {
       alert('Could not save the trip. Try again.');
     }
-    refresh();
+    await refresh();
+    if (newTripId && trips.some((t) => t.id === newTripId)) tripId = newTripId; // only once it is loaded: no empty header name
   }
 
   // From the rename dialog: an empty trip gets a plain confirm, one with bookings the sum dialog.
@@ -130,7 +132,16 @@
   />
 {:else if view.name === 'form'}
   {#key view.id}
-    <BookingForm id={view.id} onDone={() => go({ name: 'list' })} />
+    <BookingForm
+      id={view.id}
+      {trips}
+      {tripId}
+      {mode}
+      onDone={(savedTrip) => {
+        if (savedTrip) tripId = savedTrip; // the list follows the booking to its trip
+        go({ name: 'list' });
+      }}
+    />
   {/key}
 {:else if view.name === 'viewer'}
   {#key view.id}

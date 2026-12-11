@@ -13,9 +13,16 @@
   import { newId, validateBooking } from '../lib/booking';
   import { loadImage } from '../lib/image';
   import { TRAVEL_ZONES, deviceZone, zoneLabel } from '../lib/tz';
-  import type { Booking } from '../lib/types';
+  import type { Booking, Trip } from '../lib/types';
+  import type { Mode } from '../lib/storage';
 
-  let { id, onDone }: { id?: string; onDone: () => void } = $props();
+  let { id, trips, tripId, mode, onDone }: {
+    id?: string;
+    trips: Trip[];
+    tripId?: string;
+    mode?: Mode;
+    onDone: (savedTripId?: string) => void;
+  } = $props();
 
   interface CodeRow { id: string; label: string; link: string; image: Blob; url: string }
   const quickLabels = loadLabels();
@@ -23,6 +30,11 @@
   // The form only reads `id` once: App re-mounts it per screen.
   // svelte-ignore state_referenced_locally
   const editing = id !== undefined;
+  // The Trip select exists in new storage only; in old storage a save leaves the record's tripId as it was.
+  // svelte-ignore state_referenced_locally
+  const picker = mode === 'new';
+  // svelte-ignore state_referenced_locally
+  let selectedTrip = $state<string | undefined>(picker ? tripId : undefined);
   let loaded = $state(!editing);
   let notFound = $state(false);
   let loadFailed = $state(false);
@@ -70,6 +82,7 @@
     }
     if (t) {
       createdAt = t.createdAt;
+      selectedTrip = t.tripId ?? selectedTrip; // editing keeps the booking's own trip
       title = t.title;
       const preset = findPreset(t.provider);
       if (preset) {
@@ -123,6 +136,7 @@
   }
 
   function removeRow(i: number) {
+    if (!confirm(`Remove voucher ${i + 1}? It is deleted when you save.`)) return;
     URL.revokeObjectURL(rows[i].url);
     rows.splice(i, 1);
   }
@@ -150,13 +164,14 @@
       note: opt(note),
       codes: rows.map((r) => ({ id: r.id, label: opt(r.label), link: opt(r.link), image: r.image })),
       createdAt,
+      ...(selectedTrip && { tripId: selectedTrip }),
     };
     errors = validateBooking(booking);
     if (errors.length > 0) return;
     saving = true;
     try {
       await saveBooking(booking);
-      onDone();
+      onDone(picker ? selectedTrip : undefined);
     } catch {
       errors = ['Could not save. The phone storage may be full.'];
       saving = false;
@@ -186,7 +201,7 @@
 <div class="app-shell" inert={pending !== null}>
   <header>
     <h1>{editing ? 'Edit booking' : 'Add booking'}</h1>
-    <button class="plain" onclick={onDone}>Cancel</button>
+    <button class="plain" onclick={() => onDone()}>Cancel</button>
   </header>
 
   {#if loadFailed}
@@ -205,6 +220,15 @@
         <span>Title</span>
         <input type="text" bind:value={title} autocomplete="off" />
       </label>
+
+      {#if picker}
+        <label class="field">
+          <span>Trip</span>
+          <select bind:value={selectedTrip}>
+            {#each trips as t (t.id)}<option value={t.id}>{t.name}</option>{/each}
+          </select>
+        </label>
+      {/if}
 
       <fieldset class="picker">
         <legend>Provider</legend>
