@@ -63,13 +63,17 @@ export const openNew = (): Promise<IDBDatabase> =>
 export const newStore = (name: 'bookings' | 'trips' | 'meta'): UseStore => storeOn(openNew, name);
 export const closeNew = (): void => void drop(NEW_DB);
 
-/** Closes our own connection first, else the delete would be blocked by it. */
+/**
+ * Closes our own connection first, then deletes.
+ * `blocked` is not an error: WebKit fires a transient one right after our own close, and the delete
+ * then succeeds. Every travocket-v2 connection is ours and closes on versionchange, so we just keep
+ * waiting. No timeout: giving up would leave a queued delete that could later remove an upgraded database.
+ */
 export async function deleteDatabase(name: string): Promise<void> {
   await drop(name);
   const req = indexedDB.deleteDatabase(name);
   await new Promise<void>((resolve, reject) => {
     req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error);
-    req.onblocked = () => reject(new Error(`Deleting ${name} is blocked by another open connection`));
   });
 }
