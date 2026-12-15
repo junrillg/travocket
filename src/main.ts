@@ -35,3 +35,21 @@ if (!standalone) {
   matchMedia('(max-width: 768px)').addEventListener('change', reevaluate)
   coarseQuery.addEventListener('change', reevaluate)
 }
+
+// Updates: the service worker installs a new build in the background (skipWaiting + clientsClaim), but the
+// page already running keeps the old code. Reload onto the new build when it takes over, unless the user
+// has touched the app since it came to the front (a half-filled form must not vanish); then the new build
+// shows at the next launch instead. A home-screen app is resumed rather than relaunched, so check on resume too.
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+  let touched = false
+  addEventListener('pointerdown', () => (touched = true), { capture: true, passive: true })
+  addEventListener('keydown', () => (touched = true), { capture: true, passive: true })
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!touched) location.reload()
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return
+    touched = false
+    void navigator.serviceWorker.getRegistration().then((r) => r?.update())
+  })
+}
