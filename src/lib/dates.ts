@@ -51,6 +51,13 @@ export function formatDay(date: string, today: string): string {
   return longDay.format(localDate(date));
 }
 
+/** "Tue, Dec 15", for the date beside a "Today" or "Tomorrow" heading. */
+export const formatDate = (iso: string): string => longDay.format(localDate(iso));
+
+const monthYear = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
+/** "November 2026": the heading for a month of past bookings. */
+export const formatMonth = (iso: string): string => monthYear.format(localDate(iso));
+
 /** "Dec 8 – Dec 12". */
 export const formatRange = (start: string, end: string): string =>
   `${shortDay.format(localDate(start))} – ${shortDay.format(localDate(end))}`;

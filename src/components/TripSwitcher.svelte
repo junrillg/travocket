@@ -58,7 +58,7 @@
   h1 {
     flex: 1;
     min-width: 0;
-    font-size: var(--text-lg); /* smaller than the old "Bookings" title: "September 2026 Trip" fits beside Settings at 390px */
+    font-size: var(--text-xl); /* "September 2026 Trip" fits beside the gear at 390px; longer names ellipsize */
     font-weight: var(--weight-bold);
   }
   /* One line: a long name ends in an ellipsis and the chevron always stays visible. */

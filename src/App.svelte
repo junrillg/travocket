@@ -13,7 +13,7 @@
   import UpgradeOverlay from './components/UpgradeOverlay.svelte';
   import TripDialog from './components/TripDialog.svelte';
   import DeleteTripDialog from './components/DeleteTripDialog.svelte';
-  import { deleteTrip, initStorage, listBookings, listTrips, saveTrip, storageMode, type Mode } from './lib/storage';
+  import { deleteBooking, deleteTrip, initStorage, listBookings, listTrips, saveTrip, storageMode, type Mode } from './lib/storage';
   import { pickCurrentTrip, tripBookings } from './lib/trips';
   import { newId } from './lib/booking';
   import { nowHHMM, todayISO } from './lib/dates';
@@ -151,6 +151,15 @@
     onOpen={(id) => go({ name: 'viewer', id })}
     onAdd={() => go({ name: 'form' })}
     onEdit={(id) => go({ name: 'form', id })}
+    onDelete={async (id) => {
+      try {
+        await deleteBooking(id);
+      } catch (e) {
+        console.error('deleteBooking failed', e);
+        alert('Could not delete. Try again.');
+      }
+      refresh();
+    }}
     onSettings={() => go({ name: 'settings' })}
   />
 {:else if view.name === 'form'}
