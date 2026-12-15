@@ -11,6 +11,7 @@
 <script lang="ts">
   import listShot from '../assets/screenshot-list.png';
   import qrShot from '../assets/screenshot-qr.png';
+  import pastShot from '../assets/screenshot-past.png';
   import frame from './landing/phone-frame.svg';
   import heroBack from './landing/hero-back.svg';
   import heroPocket from './landing/hero-pocket.svg';
@@ -52,7 +53,7 @@
       <div class="hero-art">
         <img class="art back" src={heroBack} alt="" />
         <div class="hero-phone">
-          {@render phone(listShot, 'The Travocket bookings list for a December 2026 trip: two bookings valid today, one marked Next, then tomorrow and later dates', '#f2f9fe')}
+          {@render phone(listShot, 'The Travocket bookings list for a December 2026 trip, with search and Upcoming and Past tabs: two bookings valid today, one marked Next up, then tomorrow and later dates', '#f2f9fe')}
         </div>
         <img class="art" src={heroPocket} alt="" />
       </div>
@@ -89,6 +90,26 @@
             <div><dt>Labels you can read at a glance</dt><dd>Adult, Child or your own names. Quick-pick labels save typing, and a tap jumps straight to that voucher.</dd></div>
             <div><dt>Its own link, one tap away</dt><dd>If a voucher came with a link, “Open voucher link ↗” sits under its code.</dd></div>
           </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap done" aria-labelledby="done-title">
+      <div class="done-grid">
+        <div>
+          <h2 id="done-title">Know what you've already used.</h2>
+          <p class="lede">
+            Once a booking's time is up, Travocket asks if you used it. Mark it used, cancelled or rebooked
+            and it moves to Past, so Upcoming only shows what's still ahead.
+          </p>
+          <dl>
+            <div><dt>Upcoming and Past</dt><dd>Two tabs at the top, plus search, so any booking is a few taps away.</dd></div>
+            <div><dt>Swipe for the rest</dt><dd>Swipe a booking left to mark it used, edit it or delete it.</dd></div>
+            <div><dt>Every trip in its place</dt><dd>Tap the trip name to see all your trips with their dates. Swipe a trip to rename or delete it.</dd></div>
+          </dl>
+        </div>
+        <div class="done-phone">
+          {@render phone(pastShot, 'The Past tab of a December 2026 trip: a cancelled booking struck through, one marked Used, and one whose time is up asking Used it?', '#f2f9fe')}
         </div>
       </div>
     </section>
@@ -431,6 +452,24 @@
     margin: 0.375rem 0 0;
     color: var(--ink-soft);
     max-width: 34em;
+  }
+
+  /* ---- Know what you've used: copy left, phone right, on the page ground ---- */
+  .done {
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+  .done-grid {
+    display: grid;
+    grid-template-columns: 1fr minmax(14rem, 0.7fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+  .done .lede {
+    margin-top: 1.25rem;
+  }
+  .done-phone {
+    width: min(100%, 20rem);
+    justify-self: center;
   }
 
   /* ---- Privacy: the ink band ---------------------------------------------- */

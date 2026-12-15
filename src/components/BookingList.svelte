@@ -4,33 +4,37 @@
   import X from '@lucide/svelte/icons/x';
   import Plus from '@lucide/svelte/icons/plus';
   import Pencil from '@lucide/svelte/icons/pencil';
+  import Check from '@lucide/svelte/icons/check';
+  import CircleCheck from '@lucide/svelte/icons/circle-check';
+  import Undo from '@lucide/svelte/icons/undo-2';
   import Trash from '@lucide/svelte/icons/trash-2';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
-  import type { Booking, Trip } from '../lib/types';
+  import type { Booking, BookingStatus, Trip } from '../lib/types';
   import type { Mode } from '../lib/storage';
   import ProviderTile from './ProviderTile.svelte';
   import TripSwitcher from './TripSwitcher.svelte';
+  import SwipeRow, { closeSwipe, type SwipeAction } from './SwipeRow.svelte';
   import { resolveProvider } from '../lib/providers';
   import { formatBookingTime } from '../lib/tz';
   import {
-    formatDate, formatDay, formatMonth, formatRange, groupBookings, isValidToday, lastDay, nextBookingId, nowHHMM, todayISO,
+    formatDate, formatDay, formatMonth, formatRange, groupBookings, isValidToday, lastDay, needsCheck, nextBookingId, nowHHMM, todayISO,
   } from '../lib/dates';
 
-  let { bookings, loadError, mode, trips, tripId, onRetry, onUpgrade, onOpen, onAdd, onEdit, onDelete, onSettings, onSelectTrip, onNewTrip, onEditTrip }: {
+  let { bookings, loadError, mode, trips, tripId, onRetry, onUpgrade, onOpen, onAdd, onEdit, onDelete, onSetStatus, onSettings, onTrips, onNewTrip }: {
     bookings: Booking[]; // in new storage: only the current trip's
     loadError: boolean;
     mode?: Mode;
     trips: Trip[];
     tripId?: string;
-    onSelectTrip: (id: string) => void;
+    onTrips: () => void;
     onNewTrip: () => void;
-    onEditTrip: () => void;
     onRetry: () => void;
     onUpgrade: () => void;
     onOpen: (id: string) => void;
     onAdd: () => void;
     onEdit: (id: string) => void;
     onDelete: (id: string) => void;
+    onSetStatus: (id: string, status: BookingStatus | undefined) => void;
     onSettings: () => void;
   } = $props();
 
@@ -56,6 +60,7 @@
     }
     return {
       today,
+      now: nowHHMM(),
       nextId: nextBookingId(bookings, today, nowHHMM()),
       upcoming,
       upcomingCount: upcoming.reduce((n, g) => n + g.bookings.length, 0),
@@ -74,107 +79,55 @@
   }
   function pick(t: Tab) {
     tab = t;
-    openId = undefined;
+    closeSwipe();
   }
 
-  // ---- Swipe a row left to reveal Edit and Delete (like iOS Mail). ----
-  const ACTIONS = 168; // px: two 84px action buttons
-  let openId = $state<string>();
-  let drag = $state<{ id: string; dx: number }>();
-  let track: { id: string; pointer: number; x: number; y: number; base: number; moving: boolean } | undefined;
-  let swiped = false; // the click that ends a swipe is not a tap
-  let closedOnDown = false; // nor is the tap that only closed another row (iOS Mail does the same)
-
-  function down(e: PointerEvent, id: string) {
-    if (e.button !== 0) return;
-    closedOnDown = !!openId && openId !== id;
-    if (closedOnDown) openId = undefined;
-    track = { id, pointer: e.pointerId, x: e.clientX, y: e.clientY, base: openId === id ? -ACTIONS : 0, moving: false };
-  }
-  function move(e: PointerEvent) {
-    if (!track || e.pointerId !== track.pointer) return;
-    const dx = e.clientX - track.x;
-    const dy = e.clientY - track.y;
-    if (!track.moving) {
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return void (track = undefined); // a scroll
-      if (Math.abs(dx) < 8) return;
-      track.moving = true;
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    }
-    // Rubber-band past the actions; no swipe to the right of rest.
-    let x = track.base + dx;
-    if (x < -ACTIONS) x = -ACTIONS - (-ACTIONS - x) / 4;
-    drag = { id: track.id, dx: Math.min(0, x) };
-  }
-  function up() {
-    if (track?.moving && drag) {
-      openId = drag.dx < -ACTIONS / 2 ? drag.id : undefined;
-      swiped = true;
-    }
-    track = undefined;
-    drag = undefined;
-  }
-  function tap(id: string) {
-    if (swiped) return void (swiped = false);
-    if (closedOnDown) return void (closedOnDown = false);
-    if (openId) return void (openId = undefined); // a tap on the open row closes it
-    onOpen(id);
-  }
-  const offset = (id: string) => (drag?.id === id ? drag.dx : openId === id ? -ACTIONS : 0);
+  const STATUS_LABEL: Record<BookingStatus, string> = { used: 'Used', cancelled: 'Cancelled', rebooked: 'Rebooked' };
 
   function remove(t: Booking) {
-    openId = undefined;
     if (confirm(`Delete "${t.title}"? Its vouchers are deleted too. This cannot be undone.`)) onDelete(t.id);
   }
+
+  // Swipe left: mark Used (or Undo a mark), Edit, Delete.
+  const actions = (t: Booking): SwipeAction[] => [
+    t.status
+      ? { label: 'Undo', aria: `Mark ${t.title} as not used`, icon: Undo, tone: 'neutral', run: () => onSetStatus(t.id, undefined) }
+      : { label: 'Used', aria: `Mark ${t.title} as used`, icon: CircleCheck, tone: 'done', run: () => onSetStatus(t.id, 'used') },
+    { label: 'Edit', aria: `Edit ${t.title}`, icon: Pencil, tone: 'accent', run: () => onEdit(t.id) },
+    { label: 'Delete', aria: `Delete ${t.title}`, icon: Trash, tone: 'danger', run: () => remove(t) },
+  ];
 </script>
 
 {#snippet row(t: Booking, today: string, nextId?: string)}
   {@const provider = resolveProvider(t)}
   {@const valid = isValidToday(t, today)}
-  <li class="row" class:today={valid} class:open={openId === t.id}>
-    <!-- Behind the card; a keyboard user tabbing into them slides the card aside. -->
-    <div class="actions" onfocusin={() => (openId = t.id)}>
-      <button class="act edit" aria-label={`Edit ${t.title}`} onclick={() => { openId = undefined; onEdit(t.id); }}>
-        <Pencil size={20} aria-hidden="true" /><span>Edit</span>
-      </button>
-      <button class="act delete" aria-label={`Delete ${t.title}`} onclick={() => remove(t)}>
-        <Trash size={20} aria-hidden="true" /><span>Delete</span>
-      </button>
-    </div>
-    <button
-      class="card"
-      class:dragging={drag?.id === t.id}
-      style:transform={`translateX(${offset(t.id)}px)`}
-      onpointerdown={(e) => down(e, t.id)}
-      onpointermove={move}
-      onpointerup={up}
-      onpointercancel={up}
-      onclick={() => tap(t.id)}
-    >
-      <ProviderTile info={provider} />
-      <span class="text">
-        <span class="title">{t.title}</span>
-        <span class="meta">
-          <span class="provider">{provider.label}</span>
-          {#if t.time}<span class="dot" aria-hidden="true"></span><span>{formatBookingTime(t)}</span>{/if}
-          {#if t.endDate}<span class="dot" aria-hidden="true"></span><span>{formatRange(t.startDate, t.endDate)}</span>{/if}
-        </span>
-        {#if valid || t.id === nextId}
-          <span class="badges">
-            {#if valid}<span class="badge">Valid today</span>{/if}
-            {#if t.id === nextId}<span class="next">Next up</span>{/if}
-          </span>
-        {/if}
+  {@const check = needsCheck(t, today, view.now)}
+  <SwipeRow id={t.id} actions={actions(t)} tint={valid && !check} onTap={() => onOpen(t.id)}>
+    <ProviderTile info={provider} />
+    <span class="text" class:struck={t.status === 'cancelled' || t.status === 'rebooked'}>
+      <span class="title">{t.title}</span>
+      <span class="meta">
+        <span class="provider">{provider.label}</span>
+        {#if t.time}<span class="dot" aria-hidden="true"></span><span>{formatBookingTime(t)}</span>{/if}
+        {#if t.endDate}<span class="dot" aria-hidden="true"></span><span>{formatRange(t.startDate, t.endDate)}</span>{/if}
       </span>
-      <ChevronRight class="chev" size={20} aria-hidden="true" />
-    </button>
-  </li>
+      {#if valid || t.id === nextId || check || t.status}
+        <span class="badges">
+          {#if t.status}<span class={`status ${t.status}`}>{#if t.status === 'used'}<Check size={14} aria-hidden="true" />{/if}{STATUS_LABEL[t.status]}</span>
+          {:else if check}<span class="ask">Time's up · Used it?</span>
+          {:else if valid}<span class="badge">Valid today</span>{/if}
+          {#if t.id === nextId}<span class="next">Next up</span>{/if}
+        </span>
+      {/if}
+    </span>
+    <ChevronRight class="chev" size={20} aria-hidden="true" />
+  </SwipeRow>
 {/snippet}
 
 <div class="app-shell">
   <header>
     {#if mode === 'new' && tripId}
-      <TripSwitcher {trips} {tripId} onSelect={onSelectTrip} onNew={onNewTrip} onEdit={onEditTrip} />
+      <TripSwitcher name={trips.find((t) => t.id === tripId)?.name ?? ''} onOpen={onTrips} />
     {:else}
       <h1>Bookings</h1>
     {/if}
@@ -261,12 +214,12 @@
           </section>
         {:else}
           <p class="none">
-            {#if query}No past bookings match “{query.trim()}”.{:else}Nothing here yet. A booking moves to Past the day after it ends.{/if}
+            {#if query}No past bookings match “{query.trim()}”.{:else}Nothing here yet. A booking moves here once it ends or you mark it used, cancelled or rebooked.{/if}
           </p>
         {/each}
       {/if}
       {#if (tab === 'upcoming' ? view.upcomingCount : view.pastCount) > 0}
-        <p class="hint">Swipe a booking left to edit or delete it.</p>
+        <p class="hint">Swipe a booking left to mark it used, edit or delete it.</p>
       {/if}
     </div>
 
@@ -429,71 +382,7 @@
     color: var(--color-accent);
   }
 
-  /* ---- Rows ---- */
-  .row {
-    position: relative;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-raised);
-    overflow: hidden; /* clips the card as it slides and the actions behind it */
-  }
-  .actions {
-    position: absolute;
-    inset: 0 0 0 auto;
-    display: flex;
-  }
-  .act {
-    width: 84px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-1);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-bold);
-    text-align: center;
-  }
-  .act.edit {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-  .act.delete {
-    background: var(--color-danger);
-    color: var(--color-on-danger);
-  }
-  .act:active {
-    filter: brightness(0.85);
-  }
-  .act:focus-visible {
-    outline-offset: -3px;
-    box-shadow: inset 0 0 0 3px var(--color-on-accent);
-  }
-  .card {
-    position: relative;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
-    background: var(--color-surface);
-    touch-action: pan-y; /* the page still scrolls; sideways moves come to us */
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    transition: transform calc(var(--duration) * 1.5) var(--ease-out), background-color var(--duration) var(--ease-out);
-  }
-  .card.dragging {
-    transition: none;
-  }
-  .card:active {
-    background: var(--color-pressed);
-  }
-  .row.today .card {
-    background: var(--color-today-soft);
-  }
-  .card:focus-visible {
-    outline-offset: -3px;
-    box-shadow: inset var(--focus-ring);
-  }
+  /* ---- Rows (the card itself is SwipeRow's) ---- */
   .text {
     flex: 1;
     min-width: 0;
@@ -545,12 +434,40 @@
     background: var(--color-accent-soft);
     color: var(--color-accent);
   }
-  .card :global(.chev) {
+  .ask,
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    border-radius: var(--radius-pill);
+    padding: 0.125rem var(--space-3);
+  }
+  .ask {
+    background: var(--color-check-soft);
+    color: var(--color-check);
+  }
+  .status {
+    background: var(--color-pressed);
+    color: var(--color-ink-muted);
+  }
+  .status.used {
+    background: var(--color-today-soft);
+    color: var(--color-today);
+  }
+  /* Cancelled or rebooked: the booking no longer holds, so its title is struck through. */
+  .struck .title {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    color: var(--color-ink-muted);
+  }
+  .app-shell :global(.chev) {
     flex: none;
     color: var(--color-border-strong);
   }
   /* Past bookings step back so the eye lands on what is still to come. */
-  .past .card :global(.tile),
+  .past :global(.tile),
   .past .title {
     opacity: 0.72;
   }

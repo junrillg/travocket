@@ -33,18 +33,26 @@ records the direction and the reasons; it does not repeat the numbers.
 
 ## Screen notes for later tasks
 
-- **List:** header is the trip switcher plus a round gear button for Settings. Below it a
+- **List:** header is the trip name (tap: the Trips page) plus a round gear button for Settings. Below it a
   search field (title and provider) and two underline tabs, Upcoming and Past, each with a
   count pill. Upcoming groups by day ("Today" / "Tomorrow" carry the date beside them in muted
   text); Past groups by month, newest first, with titles and tiles stepped back. A booking valid
   today gets a `--color-today-soft` card and a solid `--color-today` "Valid today" badge (text,
-  not colour alone). Add booking is docked at the bottom, inside thumb reach.
+  not colour alone). Add booking is docked at the bottom, inside thumb reach. Any status (used,
+  cancelled, rebooked) moves a booking to Past whatever its date.
+- **Status:** an unmarked booking whose time is up (last day over, or last day and start time
+  passed) shows an amber `--color-check` "Time's up · Used it?" pill. Used is a `--color-today`
+  pill with a check; Cancelled and Rebooked are neutral pills with the title struck through.
+- **Trips page:** large title "Trips", a Bookings back link, sections "On now and upcoming" and
+  "Past trips". Each row leads with a calendar leaf (month over day of the first booking;
+  luggage icon when empty), then name, dates · count, "On now" (today green) and "Viewing"
+  (accent soft) pills. Swipe for Rename / Delete. New trip is docked at the bottom.
 - **QR viewer:** `--color-qr-bg` (pure white) in both themes, full bleed with
   `position: fixed; inset: 0`, crop centred as large as fits, label and close button
   outside the code area, clear of `--safe-*` insets.
 - **List rows:** provider tile at the left, then title, provider · time · range, badges, and a
-  chevron. The whole card opens the voucher. Swiping it left reveals Edit (accent) and Delete
-  (danger, confirmed) behind it, like iOS Mail; tabbing into those buttons slides the card aside
+  chevron. The whole card opens the voucher. Swiping it left reveals Used / Undo (today green /
+  neutral), Edit (accent) and Delete (danger, confirmed) behind it, like iOS Mail (`SwipeRow`); tabbing into those buttons slides the card aside
   for keyboard users.
 - **Form:** inputs at `--text-md` (avoids iOS focus zoom), `--tap-min` height,
   `--color-border-strong` outlines. Save button `--tap-primary` tall, near the bottom.

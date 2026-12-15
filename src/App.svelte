@@ -13,24 +13,26 @@
   import UpgradeOverlay from './components/UpgradeOverlay.svelte';
   import TripDialog from './components/TripDialog.svelte';
   import DeleteTripDialog from './components/DeleteTripDialog.svelte';
-  import { deleteBooking, deleteTrip, initStorage, listBookings, listTrips, saveTrip, storageMode, type Mode } from './lib/storage';
-  import { pickCurrentTrip, tripBookings } from './lib/trips';
+  import Trips from './components/Trips.svelte';
+  import { deleteBooking, deleteTrip, initStorage, listBookings, listTrips, saveBooking, saveTrip, storageMode, type Mode } from './lib/storage';
+  import { pickCurrentTrip, summarizeTrips, tripBookings } from './lib/trips';
   import { newId } from './lib/booking';
   import { nowHHMM, todayISO } from './lib/dates';
-  import type { Booking, Trip } from './lib/types';
+  import type { Booking, BookingStatus, Trip } from './lib/types';
 
   type View =
     | { name: 'list' }
     | { name: 'form'; id?: string }
     | { name: 'viewer'; id: string }
-    | { name: 'settings' };
+    | { name: 'settings' }
+    | { name: 'trips' };
 
   let view = $state<View>({ name: 'list' });
   let bookings = $state<Booking[]>([]);
   let trips = $state<Trip[]>([]);
   let tripId = $state<string>(); // in memory only: a hand-picked trip lasts until the next cold start
-  let tripDialog = $state<'new' | 'edit'>();
-  let deleting = $state(false);
+  let tripDialog = $state<{ kind: 'new' } | { kind: 'edit'; id: string }>();
+  let deletingId = $state<string>(); // trip whose delete dialog is open
   let mode = $state<Mode>(); // unknown until initStorage has picked old or new
   let upgrading = $state(false);
   let loadError = $state(false);
@@ -54,13 +56,19 @@
 
   // New storage shows only the current trip; old storage shows everything, as before trips.
   const shown = $derived(mode === 'new' && tripId ? tripBookings(bookings, tripId) : bookings);
-  const currentTrip = $derived(trips.find((t) => t.id === tripId));
+  const editTrip = $derived.by(() => {
+    const d = tripDialog;
+    return d?.kind === 'edit' ? trips.find((t) => t.id === d.id) : undefined;
+  });
+  const deletingTrip = $derived(trips.find((t) => t.id === deletingId));
+  const deletingBookings = $derived(deletingId ? tripBookings(bookings, deletingId) : []);
+  const summaries = $derived(summarizeTrips(trips, bookings, todayISO()));
 
   async function saveTripName(name: string) {
     let newTripId: string | undefined;
     try {
-      if (tripDialog === 'edit' && currentTrip) {
-        await saveTrip({ ...$state.snapshot(currentTrip), name });
+      if (editTrip) {
+        await saveTrip({ ...$state.snapshot(editTrip), name });
       } else {
         const id = newId();
         await saveTrip({ id, name, createdAt: Date.now() });
@@ -71,26 +79,42 @@
       alert('Could not save the trip. Try again.');
     }
     await refresh();
-    if (newTripId && trips.some((t) => t.id === newTripId)) tripId = newTripId; // only once it is loaded: no empty header name
+    if (newTripId && trips.some((t) => t.id === newTripId)) {
+      tripId = newTripId; // only once it is loaded: no empty header name
+      if (view.name === 'trips') view = { name: 'list' }; // straight into the new trip, ready for its first booking
+    }
   }
 
-  // From the rename dialog: an empty trip gets a plain confirm, one with bookings the sum dialog.
-  async function askDelete() {
+  // From the rename dialog or a swipe: an empty trip gets a plain confirm, one with bookings the sum dialog.
+  async function askDelete(id: string) {
     tripDialog = undefined;
     await tick(); // close the rename dialog before a native confirm opens
-    if (!currentTrip) return;
-    if (shown.length > 0) deleting = true;
-    else if (confirm(`Delete '${currentTrip.name}'?`)) removeTrip();
+    const trip = trips.find((t) => t.id === id);
+    if (!trip) return;
+    if (tripBookings(bookings, id).length > 0) deletingId = id;
+    else if (confirm(`Delete '${trip.name}'?`)) removeTrip(id);
   }
 
-  async function removeTrip() {
-    deleting = false;
-    if (!tripId) return;
+  async function removeTrip(id: string) {
+    deletingId = undefined;
     try {
-      await deleteTrip(tripId);
-      tripId = undefined; // refresh picks the current trip again from what is left
+      await deleteTrip(id);
+      if (tripId === id) tripId = undefined; // refresh picks the current trip again from what is left
     } catch {
       alert('Could not delete the trip. Try again.');
+    }
+    refresh();
+  }
+
+  async function setStatus(id: string, status: BookingStatus | undefined) {
+    const b = bookings.find((x) => x.id === id);
+    if (!b) return;
+    const { status: _old, ...rest } = $state.snapshot(b) as Booking;
+    try {
+      await saveBooking(status ? { ...rest, status } : rest);
+    } catch (e) {
+      console.error('saveBooking failed', e);
+      alert('Could not update the booking. Try again.');
     }
     refresh();
   }
@@ -143,9 +167,8 @@
     {mode}
     {trips}
     {tripId}
-    onSelectTrip={(id) => (tripId = id)}
-    onNewTrip={() => (tripDialog = 'new')}
-    onEditTrip={() => (tripDialog = 'edit')}
+    onTrips={() => go({ name: 'trips' })}
+    onNewTrip={() => (tripDialog = { kind: 'new' })}
     onRetry={refresh}
     onUpgrade={() => (upgrading = true)}
     onOpen={(id) => go({ name: 'viewer', id })}
@@ -160,7 +183,21 @@
       }
       refresh();
     }}
+    onSetStatus={setStatus}
     onSettings={() => go({ name: 'settings' })}
+  />
+{:else if view.name === 'trips'}
+  <Trips
+    {summaries}
+    currentId={tripId}
+    onSelect={(id) => {
+      tripId = id;
+      go({ name: 'list' });
+    }}
+    onNew={() => (tripDialog = { kind: 'new' })}
+    onEdit={(id) => (tripDialog = { kind: 'edit', id })}
+    onDelete={askDelete}
+    onBack={() => go({ name: 'list' })}
   />
 {:else if view.name === 'form'}
   {#key view.id}
@@ -186,19 +223,21 @@
 {#if intro}<Intro onDone={() => (intro = false)} />{/if}
 </div>
 
-{#if tripDialog === 'new'}
+{#if tripDialog?.kind === 'new'}
   <TripDialog onSave={saveTripName} onClose={() => (tripDialog = undefined)} />
-{:else if tripDialog === 'edit' && currentTrip}
-  <TripDialog trip={currentTrip} onSave={saveTripName} onDelete={askDelete} onClose={() => (tripDialog = undefined)} />
+{:else if editTrip}
+  {@const id = editTrip.id}
+  <TripDialog trip={editTrip} onSave={saveTripName} onDelete={() => askDelete(id)} onClose={() => (tripDialog = undefined)} />
 {/if}
 
-{#if deleting && currentTrip}
+{#if deletingTrip}
+  {@const id = deletingTrip.id}
   <DeleteTripDialog
-    name={currentTrip.name}
-    bookings={shown.length}
-    vouchers={shown.reduce((n, b) => n + b.codes.length, 0)}
-    onDelete={removeTrip}
-    onClose={() => (deleting = false)}
+    name={deletingTrip.name}
+    bookings={deletingBookings.length}
+    vouchers={deletingBookings.reduce((n, b) => n + b.codes.length, 0)}
+    onDelete={() => removeTrip(id)}
+    onClose={() => (deletingId = undefined)}
   />
 {/if}
 

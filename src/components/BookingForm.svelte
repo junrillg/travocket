@@ -13,7 +13,7 @@
   import { newId, validateBooking } from '../lib/booking';
   import { loadImage } from '../lib/image';
   import { TRAVEL_ZONES, deviceZone, zoneLabel } from '../lib/tz';
-  import type { Booking, Trip } from '../lib/types';
+  import type { Booking, BookingStatus, Trip } from '../lib/types';
   import type { Mode } from '../lib/storage';
 
   let { id, trips, tripId, mode, onDone }: {
@@ -35,6 +35,7 @@
   const picker = mode === 'new';
   // svelte-ignore state_referenced_locally
   let selectedTrip = $state<string | undefined>(picker ? tripId : undefined);
+  let status = $state<BookingStatus | ''>('');
   let loaded = $state(!editing);
   let notFound = $state(false);
   let loadFailed = $state(false);
@@ -97,6 +98,7 @@
       endDate = t.endDate ?? '';
       time = t.time ?? '';
       tz = t.tz ?? '';
+      status = t.status ?? '';
       link = t.link ?? '';
       ref = t.ref ?? '';
       note = t.note ?? '';
@@ -164,6 +166,7 @@
       note: opt(note),
       codes: rows.map((r) => ({ id: r.id, label: opt(r.label), link: opt(r.link), image: r.image })),
       createdAt,
+      ...(status && { status }),
       ...(selectedTrip && { tripId: selectedTrip }),
     };
     errors = validateBooking(booking);
@@ -315,6 +318,18 @@
           </label>
         {/if}
       </div>
+
+      {#if editing}
+        <label class="field">
+          <span>Status</span>
+          <select bind:value={status}>
+            <option value="">Not used yet</option>
+            <option value="used">Used</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="rebooked">Rebooked</option>
+          </select>
+        </label>
+      {/if}
 
       <label class="field">
         <span>Booking link (optional)</span>

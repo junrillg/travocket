@@ -30,9 +30,12 @@ Success: the right QR is on screen within a couple of seconds at the gate, with 
 
 ## Capabilities and Constraints
 
-- Four screens: date-grouped list for the current trip (trip switcher in the header,
-  valid-today highlight, collapsed Past), add/edit form with provider picker, trip picker and crop
+- Five screens: list for the current trip (Upcoming and Past tabs, search, valid-today
+  highlight, swipe to mark used, edit or delete), Trips page (every trip with dates and count,
+  swipe to rename or delete), add/edit form with provider picker, trip picker and crop
   step, full-screen QR viewer, settings (appearance, cleanup, storage upgrade).
+- Booking status: used, cancelled or rebooked, set by hand; any status moves it to Past. An
+  unmarked booking whose time is up asks "Used it?".
 - Trips: many per phone, each a name only. The app opens on the trip with a booking valid today,
   else the soonest upcoming one. Trips can be added, renamed and deleted; deleting one with bookings
   needs a typed answer to a small sum. Trips need the one-time storage upgrade the owner starts from

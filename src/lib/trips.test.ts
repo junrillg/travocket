@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultTripName, deleteTripMessage, mathQuestion, pickCurrentTrip, tripBookings } from './trips';
+import { defaultTripName, deleteTripMessage, mathQuestion, pickCurrentTrip, summarizeTrips, tripBookings } from './trips';
 import type { Booking, Trip } from './types';
 
 const bk = (tripId: string | undefined, startDate: string, o: Partial<Booking> = {}): Booking =>
@@ -71,5 +71,29 @@ describe('deleteTripMessage', () => {
   });
   it('uses the singular for one', () => {
     expect(deleteTripMessage('Japan', 1, 1)).toBe("This deletes 'Japan' and its 1 booking, including 1 voucher. This can't be undone.");
+  });
+});
+
+describe('summarizeTrips', () => {
+  const trip = (id: string, createdAt = 0): Trip => ({ id, name: id, createdAt });
+  const bk = (id: string, tripId: string, startDate: string, endDate?: string): Booking => ({
+    id, title: id, provider: 'Test', startDate, endDate, codes: [], createdAt: 0, tripId,
+  });
+  it('labels and orders trips: now, upcoming, empty, past', () => {
+    const rows = summarizeTrips(
+      [trip('old'), trip('soon'), trip('blank', 5), trip('here'), trip('later')],
+      [
+        bk('a', 'old', '2026-11-01', '2026-11-03'),
+        bk('b', 'here', '2026-12-08'),
+        bk('c', 'here', '2026-12-09', '2026-12-12'),
+        bk('d', 'soon', '2026-12-20'),
+        bk('e', 'later', '2027-01-05'),
+      ],
+      '2026-12-10',
+    );
+    expect(rows.map((r) => [r.trip.id, r.state])).toEqual([
+      ['here', 'now'], ['soon', 'upcoming'], ['later', 'upcoming'], ['blank', 'empty'], ['old', 'past'],
+    ]);
+    expect(rows[0]).toMatchObject({ count: 2, start: '2026-12-08', end: '2026-12-12' });
   });
 });

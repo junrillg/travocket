@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatRange, formatTime, groupBookings, isPast, isValidToday, lastDay, nextBookingId, nowHHMM, todayISO } from './dates';
+import { formatDay, formatRange, formatTime, groupBookings, isDone, isPast, isValidToday, lastDay, needsCheck, nextBookingId, nowHHMM, todayISO } from './dates';
 import type { Booking } from './types';
 
 const t = (id: string, startDate: string, o: Partial<Booking> = {}): Booking => ({
@@ -127,5 +127,42 @@ describe('formatTime', () => {
     expect(formatTime('09:30')).toBe('09:30 (9:30AM)');
     expect(formatTime('00:05')).toBe('00:05 (12:05AM)');
     expect(formatTime('12:00')).toBe('12:00 (12PM)');
+  });
+});
+
+describe('booking status', () => {
+  const day = '2026-12-10';
+  it('a marked booking is done, not valid today, and never next', () => {
+    const used = t('u', day, { time: '18:00', status: 'used' });
+    expect(isDone(used, day)).toBe(true);
+    expect(isValidToday(used, day)).toBe(false);
+    expect(nextBookingId([used], day, '09:00')).toBeUndefined();
+  });
+  it('groupBookings puts a marked future booking under past', () => {
+    const g = groupBookings([t('c', '2026-12-20', { status: 'cancelled' }), t('f', '2026-12-20')], day);
+    expect(g.upcoming.flatMap((x) => x.bookings.map((b) => b.id))).toEqual(['f']);
+    expect(g.past.map((b) => b.id)).toEqual(['c']);
+  });
+});
+
+describe('needsCheck', () => {
+  const day = '2026-12-10';
+  it('asks once the last day is over, unless marked', () => {
+    expect(needsCheck(t('p', '2026-12-09'), day, '00:00')).toBe(true);
+    expect(needsCheck(t('p', '2026-12-09', { status: 'used' }), day, '00:00')).toBe(false);
+  });
+  it('asks on the last day once the start time has passed', () => {
+    const b = t('b', day, { time: '14:00' });
+    expect(needsCheck(b, day, '13:59')).toBe(false);
+    expect(needsCheck(b, day, '14:00')).toBe(true);
+  });
+  it('does not ask for an untimed booking today or a pass with days left', () => {
+    expect(needsCheck(t('n', day), day, '23:59')).toBe(false);
+    expect(needsCheck(t('m', day, { endDate: '2026-12-11', time: '09:00' }), day, '12:00')).toBe(false);
+  });
+  it('compares a time-zoned booking by its real instant', () => {
+    const tokyo = t('z', day, { time: '10:00', tz: 'Asia/Tokyo' }); // 01:00 UTC
+    expect(needsCheck(tokyo, day, '00:00', Date.UTC(2026, 11, 10, 0, 59))).toBe(false);
+    expect(needsCheck(tokyo, day, '00:00', Date.UTC(2026, 11, 10, 1, 0))).toBe(true);
   });
 });

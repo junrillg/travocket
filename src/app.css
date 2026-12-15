@@ -41,6 +41,10 @@
   --color-on-today: light-dark(#ffffff, #0b0f15);
   --color-today-soft: light-dark(#e3f5ea, #0f2e1d);    /* tinted row background for today's bookings */
 
+  /* ---- Colour: check (amber, a booking whose time is up and is not marked) ---- */
+  --color-check: light-dark(#8a4600, #ffc46b);         /* "Used it?" text, 6.4:1 | 9.6:1 on its soft ground */
+  --color-check-soft: light-dark(#fff1d6, #33240a);
+
   /* ---- Colour: danger (delete, clear past) ---------------------------- */
   --color-danger: light-dark(#c0261b, #ff6b5e);        /* destructive buttons / text, 5.9:1 with its on-colour */
   --color-on-danger: light-dark(#ffffff, #0b0f15);

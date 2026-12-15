@@ -15,13 +15,18 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-list.png" width="240" alt="The December 2026 Trip in the light theme, with the trip name as a switcher at the top and its bookings grouped by day: two valid today, one marked Next, then tomorrow and later dates, each with a coloured provider tile">
+  <img src="assets/screenshot-list.png" width="240" alt="The December 2026 Trip in the light theme: the trip name and a gear button at the top, a search field, Upcoming and Past tabs with counts, then bookings grouped by day: two valid today, one marked Next up, then tomorrow and later dates, each with a coloured provider tile">
   &nbsp;
   <img src="assets/screenshot-list-dark.png" width="240" alt="The same trip in the dark theme, with a light sky-blue accent">
   &nbsp;
   <img src="assets/screenshot-qr.png" width="240" alt="Full-screen voucher QR code on white, with the booking title and Booking no. KL-48213 in the header, the voucher labelled Adult, an Open voucher link button, Adult and Child voucher chips and a 1 / 2 counter">
 </p>
-<p align="center"><sub>The list in light and dark, and the QR viewer, running the production build with made-up bookings.</sub></p>
+<p align="center">
+  <img src="assets/screenshot-past.png" width="240" alt="The Past tab: a cancelled booking struck through, a booking marked Used, and one whose time is up asking Used it?">
+  &nbsp;
+  <img src="assets/screenshot-trips.png" width="240" alt="The Trips page: each trip with a calendar leaf for its first day, its dates and booking count, the current one marked On now and Viewing, then past trips, and a New trip button at the bottom">
+</p>
+<p align="center"><sub>The list in light and dark, the QR viewer, the Past tab and the Trips page, with made-up bookings.</sub></p>
 
 ## Why
 
@@ -33,8 +38,9 @@ the QR code, in a date-ordered list on the phone itself.
 
 | | |
 |---|---|
-| **Trips** | Group bookings into trips, such as one per holiday. The app opens on the current trip, and the trip name at the top switches between them. Trips can be added, renamed and deleted, and a booking can move to another trip. Deleting a trip with bookings asks you to answer a small sum first. |
-| **Date-ordered list** | Bookings grouped by date, upcoming first. Bookings valid today are highlighted. Past bookings collapse into their own section. |
+| **Trips** | Group bookings into trips, such as one per holiday. The app opens on the current trip. Tap the trip name to see every trip with its dates and booking count, on now and upcoming first; swipe a trip left to rename or delete it. A booking can move to another trip. Deleting a trip with bookings asks you to answer a small sum first. |
+| **Date-ordered list** | Upcoming and Past tabs with search. Upcoming groups by day and highlights bookings valid today; Past groups by month. Swipe a booking left to mark it used, edit it or delete it. |
+| **Used, cancelled, rebooked** | Once a booking's time is up and it isn't marked, it asks "Used it?". Mark it used from the swipe, or set Used, Cancelled or Rebooked in the form. A marked booking moves to Past. |
 | **Full-screen QR** | One tap shows the code as large as it fits, centred on pure white, in light and dark mode. The screen stays awake while it's open, where iOS supports it. |
 | **Several vouchers per booking** | Swipe between vouchers, or tap a voucher's button to jump straight to it. Each voucher can have a label such as "Adult" or "Child" (quick-pick labels, editable in Settings), and its own link that opens from the viewer. |
 | **Crop on save** | Pick a screenshot, crop it to the code. Only the crop is stored. |

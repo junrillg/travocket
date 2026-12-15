@@ -13,7 +13,21 @@ export const lastDay = (t: Booking): string => t.endDate ?? t.startDate;
 export const isPast = (t: Booking, today: string): boolean => lastDay(t) < today;
 
 export const isValidToday = (t: Booking, today: string): boolean =>
-  t.startDate <= today && today <= lastDay(t);
+  !t.status && t.startDate <= today && today <= lastDay(t);
+
+/** Done with: marked used, cancelled or rebooked, or its last day is over. Such bookings list under Past. */
+export const isDone = (t: Booking, today: string): boolean => !!t.status || isPast(t, today);
+
+/**
+ * Unmarked and its time is up: the last day is over, or it is the last day and the start time has gone by.
+ * The list asks "Used it?" on these. A booking with a tz compares its true start instant with `nowMs`.
+ */
+export function needsCheck(t: Booking, today: string, now: string, nowMs: number = Date.now()): boolean {
+  if (t.status) return false;
+  if (isPast(t, today)) return true;
+  if (lastDay(t) !== today || !t.time) return false;
+  return t.tz ? instantOf(today, t.time, t.tz) <= nowMs : t.time <= now;
+}
 
 // Timed bookings first in time order, untimed after; createdAt keeps ties stable.
 const byTime = (a: Booking, b: Booking): number =>
@@ -24,7 +38,7 @@ export function groupBookings(bookings: Booking[], today: string) {
   const upcoming: { date: string; bookings: Booking[] }[] = [];
   const past: Booking[] = [];
   for (const t of [...bookings].sort((a, b) => a.startDate.localeCompare(b.startDate) || byTime(a, b))) {
-    if (isPast(t, today)) { past.push(t); continue; }
+    if (isDone(t, today)) { past.push(t); continue; }
     const last = upcoming[upcoming.length - 1];
     if (last?.date === t.startDate) last.bookings.push(t);
     else upcoming.push({ date: t.startDate, bookings: [t] });
@@ -57,6 +71,9 @@ export const formatDate = (iso: string): string => longDay.format(localDate(iso)
 const monthYear = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
 /** "November 2026": the heading for a month of past bookings. */
 export const formatMonth = (iso: string): string => monthYear.format(localDate(iso));
+
+/** "Dec 8". */
+export const formatShortDay = (iso: string): string => shortDay.format(localDate(iso));
 
 /** "Dec 8 – Dec 12". */
 export const formatRange = (start: string, end: string): string =>
